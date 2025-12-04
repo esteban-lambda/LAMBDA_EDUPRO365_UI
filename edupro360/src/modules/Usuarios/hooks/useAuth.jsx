@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { jwtDecode } from 'jwt-decode';
+import { getUserRole, isAdmin, isDocente, isEstudiante } from '../utils/roleHelpers';
 
 const AuthContext = createContext(null);
 
@@ -39,8 +40,20 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Funciones de utilidad para roles
+  const userRole = user ? getUserRole(user) : null;
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      login, 
+      logout, 
+      loading,
+      role: userRole,
+      isAdmin: isAdmin(user),
+      isDocente: isDocente(user),
+      isEstudiante: isEstudiante(user)
+    }}>
       {children}
     </AuthContext.Provider>
   );

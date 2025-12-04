@@ -9,7 +9,11 @@ export const GradesPage = () => {
 
   // Asignar colores dinámicamente
   const colores = ['#2563eb', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4'];
-  const calificaciones = grades?.map((cal, index) => ({
+  
+  // Extraer el array de calificaciones de la respuesta (puede ser paginada o directa)
+  const gradesArray = Array.isArray(grades) ? grades : (grades?.results || []);
+  
+  const calificaciones = gradesArray.map((cal, index) => ({
     ...cal,
     color: cal.color || colores[index % colores.length],
   })) || [];

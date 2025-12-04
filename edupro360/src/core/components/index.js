@@ -9,3 +9,4 @@ export { default as Loader } from './Loader';
 export { default as UploadFile } from './UploadFile';
 export { default as TablaDinamica } from './TablaDinamica';
 export { default as DownloadPanel } from './DownloadPanel';
+export { default as ErrorBoundary } from './ErrorBoundary';

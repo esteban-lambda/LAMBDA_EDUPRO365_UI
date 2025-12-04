@@ -42,6 +42,10 @@ export const SubmissionsPage = () => {
   const { data: misEntregas, isLoading: loadingMisEntregas } = useMisEntregas();
   const { data: pendientes, isLoading: loadingPendientes } = useEntregasPendientes();
 
+  // Extraer arrays de respuestas (pueden ser paginadas o directas)
+  const misEntregasArray = Array.isArray(misEntregas) ? misEntregas : (misEntregas?.results || []);
+  const pendientesArray = Array.isArray(pendientes) ? pendientes : (pendientes?.results || []);
+
   const isDocente = user?.rol === 'docente' || user?.rol === 'administrador';
 
   const handleTabChange = (event, newValue) => {
@@ -49,12 +53,12 @@ export const SubmissionsPage = () => {
   };
 
   // Estadísticas para estudiantes
-  const entregasAprobadas = misEntregas?.filter(e => e.estado === 'aprobada')?.length || 0;
-  const entregasPendientes = misEntregas?.filter(e => e.estado === 'pendiente')?.length || 0;
-  const entregasDevueltas = misEntregas?.filter(e => e.estado === 'devuelta')?.length || 0;
+  const entregasAprobadas = misEntregasArray?.filter(e => e.estado === 'aprobada')?.length || 0;
+  const entregasPendientes = misEntregasArray?.filter(e => e.estado === 'pendiente')?.length || 0;
+  const entregasDevueltas = misEntregasArray?.filter(e => e.estado === 'devuelta')?.length || 0;
 
   // Estadísticas para docentes
-  const totalPendientesCalificar = pendientes?.length || 0;
+  const totalPendientesCalificar = pendientesArray?.length || 0;
 
   if (loadingMisEntregas && loadingPendientes) {
     return (
@@ -150,7 +154,7 @@ export const SubmissionsPage = () => {
                         <AssignmentIcon color="primary" fontSize="large" />
                         <Box>
                           <Typography variant="h4" fontWeight="bold">
-                            {misEntregas?.length || 0}
+                            {misEntregasArray?.length || 0}
                           </Typography>
                           <Typography variant="body2" color="text.secondary">
                             Total Entregas
@@ -195,12 +199,12 @@ export const SubmissionsPage = () => {
             </Tabs>
 
             <TabPanel value={currentTab} index={0}>
-              <MySubmissionsTab entregas={misEntregas || []} isDocente={isDocente} />
+              <MySubmissionsTab entregas={misEntregasArray || []} isDocente={isDocente} />
             </TabPanel>
 
             {isDocente && (
               <TabPanel value={currentTab} index={1}>
-                <PendingGradingTab entregas={pendientes || []} />
+                <PendingGradingTab entregas={pendientesArray || []} />
               </TabPanel>
             )}
           </Paper>

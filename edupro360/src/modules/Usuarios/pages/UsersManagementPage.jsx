@@ -70,6 +70,9 @@ export const UsersManagementPage = () => {
   const { mutate: updateUser, isPending: isUpdating } = useUpdateUser();
   const { mutate: deleteUser, isPending: _isDeleting } = useDeleteUser();
 
+  // Extraer el array de usuarios de la respuesta (puede ser paginada o directa)
+  const usersArray = Array.isArray(users) ? users : (users?.results || []);
+
   const [formData, setFormData] = useState({
     nombre: '',
     email: '',
@@ -162,7 +165,7 @@ export const UsersManagementPage = () => {
     );
   };
 
-  const filteredUsers = users?.filter((user) => {
+  const filteredUsers = usersArray?.filter((user) => {
     const matchesSearch =
       user.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -307,7 +310,7 @@ export const UsersManagementPage = () => {
             <Grid item xs={6} md={3}>
               <Paper sx={{ p: 2, textAlign: 'center' }}>
                 <Typography variant="h4" fontWeight="bold" color="info.main">
-                  {users?.filter((u) => u.rol === 'estudiante').length || 0}
+                  {usersArray?.filter((u) => u.rol === 'estudiante').length || 0}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   Estudiantes
@@ -317,7 +320,7 @@ export const UsersManagementPage = () => {
             <Grid item xs={6} md={3}>
               <Paper sx={{ p: 2, textAlign: 'center' }}>
                 <Typography variant="h4" fontWeight="bold" color="success.main">
-                  {users?.filter((u) => u.rol === 'docente').length || 0}
+                  {usersArray?.filter((u) => u.rol === 'docente').length || 0}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   Docentes
@@ -327,7 +330,7 @@ export const UsersManagementPage = () => {
             <Grid item xs={6} md={3}>
               <Paper sx={{ p: 2, textAlign: 'center' }}>
                 <Typography variant="h4" fontWeight="bold" color="error.main">
-                  {users?.filter((u) => u.rol === 'administrador').length || 0}
+                  {usersArray?.filter((u) => u.rol === 'administrador').length || 0}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   Administradores

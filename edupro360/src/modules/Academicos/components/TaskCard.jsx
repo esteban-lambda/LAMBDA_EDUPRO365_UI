@@ -6,9 +6,12 @@ import { useNavigate } from 'react-router-dom';
 
 export const TaskCard = ({ tarea }) => {
     const navigate = useNavigate();
-    const isOverdue = new Date(tarea.fechaEntrega) < new Date() && tarea.estado !== 'Entregada';
+    
+    // Validar que la fecha de entrega sea válida
+    const fechaEntregaValida = tarea.fechaEntrega && !isNaN(new Date(tarea.fechaEntrega).getTime());
+    const isOverdue = fechaEntregaValida && new Date(tarea.fechaEntrega) < new Date() && tarea.estado !== 'Entregada';
     // eslint-disable-next-line no-unused-vars
-    const daysUntilDue = Math.ceil((new Date(tarea.fechaEntrega) - new Date()) / (1000 * 60 * 60 * 24));
+    const daysUntilDue = fechaEntregaValida ? Math.ceil((new Date(tarea.fechaEntrega) - new Date()) / (1000 * 60 * 60 * 24)) : 0;
 
     const getStatusColor = () => {
         if (tarea.estado === 'Entregada') return 'success';
@@ -279,7 +282,7 @@ export const TaskCard = ({ tarea }) => {
                                         fontSize: '0.95rem',
                                     }}
                                 >
-                                    {format(new Date(tarea.fechaEntrega), 'd MMM', { locale: es })}
+                                    {fechaEntregaValida ? format(new Date(tarea.fechaEntrega), 'd MMM', { locale: es }) : 'Sin fecha'}
                                 </Typography>
                             </Box>
                         </Box>

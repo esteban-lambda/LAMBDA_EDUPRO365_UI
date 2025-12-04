@@ -42,6 +42,9 @@ export const TaskFormDialog = ({ open, onClose, task = null, asignaturaId = null
   const { mutate: updateTarea, isPending: isUpdating } = useUpdateTarea();
   const { data: asignaturas } = useAsignaturas();
 
+  // Extraer el array de asignaturas (puede ser paginado o directo)
+  const asignaturasArray = Array.isArray(asignaturas) ? asignaturas : (asignaturas?.results || []);
+
   // Initialize form data based on task or defaults
   const getInitialFormData = () => {
     if (task) {
@@ -280,7 +283,7 @@ export const TaskFormDialog = ({ open, onClose, task = null, asignaturaId = null
                   onChange={handleChange}
                   label="Asignatura"
                 >
-                  {asignaturas?.map((asig) => (
+                  {asignaturasArray?.map((asig) => (
                     <MenuItem key={asig.id} value={asig.id}>
                       {asig.codigo} - {asig.nombre}
                     </MenuItem>

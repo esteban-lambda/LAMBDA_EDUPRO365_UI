@@ -18,11 +18,15 @@ export const TasksPage = () => {
         { label: 'Vencidas', value: 'vencida', color: 'error' },
     ];
 
-    const filteredTasks = tareas?.filter(task => {
-        const matchesSearch = task.titulo.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesStatus = filterStatus === 'all' || task.estado.toLowerCase() === filterStatus;
+    // Extraer el array de tareas de la respuesta (puede ser paginada o directa)
+    const tareasArray = Array.isArray(tareas) ? tareas : (tareas?.results || []);
+
+    const filteredTasks = tareasArray.filter(task => {
+        if (!task) return false;
+        const matchesSearch = task.titulo?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false;
+        const matchesStatus = filterStatus === 'all' || task.estado?.toLowerCase() === filterStatus;
         return matchesSearch && matchesStatus;
-    }) || [];
+    });
 
     if (isLoading) return (
         <Layout>
@@ -48,9 +52,9 @@ export const TasksPage = () => {
     );
 
     const taskStats = {
-        total: tareas?.length || 0,
-        pendientes: tareas?.filter(t => t.estado?.toLowerCase() === 'pendiente').length || 0,
-        entregadas: tareas?.filter(t => t.estado?.toLowerCase() === 'entregada').length || 0,
+        total: tareasArray.length,
+        pendientes: tareasArray.filter(t => t.estado?.toLowerCase() === 'pendiente').length,
+        entregadas: tareasArray.filter(t => t.estado?.toLowerCase() === 'entregada').length,
     };
 
     return (

@@ -1,31 +1,56 @@
 import { Box, AppBar, Toolbar, Typography, IconButton, Avatar, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, ListItemButton, Divider } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu as MenuIcon, Dashboard, Assignment, Grade, Settings, Logout, Person, AssignmentTurnedIn, TrendingUp, Assessment, ManageAccounts } from '@mui/icons-material';
-import { useAuth } from '../../modules/Usuarios';
+import { Menu as MenuIcon, Dashboard, Assignment, Grade, Settings, Logout, Person, AssignmentTurnedIn, TrendingUp, Assessment, ManageAccounts, School } from '@mui/icons-material';
+import { useAuth, getRoleDisplayName } from '../../modules/Usuarios';
+import { ROLES } from '../constants';
 
 const drawerWidth = 240;
 
-const menuItems = [
-  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-  { text: 'Cursos', icon: <Grade />, path: '/cursos' },
-  { text: 'Tareas', icon: <Assignment />, path: '/tareas' },
-  { text: 'Entregas', icon: <AssignmentTurnedIn />, path: '/entregas' },
-  { text: 'Calificaciones', icon: <Grade />, path: '/calificaciones' },
-  { text: 'Mi Progreso', icon: <TrendingUp />, path: '/progreso' },
-  { text: 'Reportes', icon: <Assessment />, path: '/reportes' },
+// Menú para Administradores
+const adminMenuItems = [
+  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
+  { text: 'Gestión de Usuarios', icon: <ManageAccounts />, path: '/usuarios', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
+  { text: 'Asignaturas', icon: <School />, path: '/cursos', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
+  { text: 'Reportes', icon: <Assessment />, path: '/reportes', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
 ];
 
-const adminMenuItems = [
-  { text: 'Gestión de Usuarios', icon: <ManageAccounts />, path: '/usuarios' },
+// Menú para Docentes
+const docenteMenuItems = [
+  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
+  { text: 'Mis Asignaturas', icon: <School />, path: '/cursos', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
+  { text: 'Tareas', icon: <Assignment />, path: '/tareas', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
+  { text: 'Entregas', icon: <AssignmentTurnedIn />, path: '/entregas', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
+  { text: 'Calificaciones', icon: <Grade />, path: '/calificaciones', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
+  { text: 'Reportes', icon: <Assessment />, path: '/reportes', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
+];
+
+// Menú para Estudiantes
+const estudianteMenuItems = [
+  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: [ROLES.ESTUDIANTE] },
+  { text: 'Mis Cursos', icon: <School />, path: '/cursos', roles: [ROLES.ESTUDIANTE] },
+  { text: 'Tareas', icon: <Assignment />, path: '/tareas', roles: [ROLES.ESTUDIANTE] },
+  { text: 'Mis Entregas', icon: <AssignmentTurnedIn />, path: '/entregas', roles: [ROLES.ESTUDIANTE] },
+  { text: 'Calificaciones', icon: <Grade />, path: '/calificaciones', roles: [ROLES.ESTUDIANTE] },
+  { text: 'Mi Progreso', icon: <TrendingUp />, path: '/progreso', roles: [ROLES.ESTUDIANTE] },
 ];
 
 export const Layout = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-  const { user, logout } = useAuth();
+  const { user, logout, role, isAdmin, isDocente, isEstudiante } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Determinar qué menú mostrar según el rol
+  const getMenuItems = () => {
+    if (isAdmin) return adminMenuItems;
+    if (isDocente) return docenteMenuItems;
+    if (isEstudiante) return estudianteMenuItems;
+    return [];
+  };
+
+  const menuItems = getMenuItems();
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -104,51 +129,6 @@ export const Layout = ({ children }) => {
             />
           </ListItemButton>
         ))}
-
-        {user?.rol === 'administrador' && (
-          <>
-            <Divider sx={{ my: 2, borderColor: '#E2E8F0' }} />
-            <Typography variant="caption" sx={{ px: 2, py: 1, color: '#718096', fontWeight: 600 }}>
-              ADMINISTRACIÓN
-            </Typography>
-            {adminMenuItems.map((item) => (
-              <ListItemButton
-                key={item.text}
-                onClick={() => navigate(item.path)}
-                selected={location.pathname === item.path}
-                sx={{
-                  borderRadius: 1.5,
-                  mb: 0.5,
-                  py: 1.5,
-                  px: 2,
-                  '&.Mui-selected': {
-                    bgcolor: '#EBF4FF',
-                    color: '#4169FF',
-                    '& .MuiListItemIcon-root': {
-                      color: '#4169FF',
-                    },
-                    '&:hover': {
-                      bgcolor: '#DBEAFE',
-                    },
-                  },
-                  '&:hover': {
-                    bgcolor: '#F7FAFC',
-                  },
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 40, color: '#718096' }}>{item.icon}</ListItemIcon>
-                <ListItemText 
-                  primary={item.text} 
-                  primaryTypographyProps={{ 
-                    fontWeight: location.pathname === item.path ? 600 : 500,
-                    fontSize: '15px',
-                    color: location.pathname === item.path ? '#4169FF' : '#4A5568',
-                  }} 
-                />
-              </ListItemButton>
-            ))}
-          </>
-        )}
       </List>
 
       <Box sx={{ position: 'absolute', bottom: 0, width: '100%', p: 2 }}>
@@ -169,8 +149,8 @@ export const Layout = ({ children }) => {
             {user?.nombre?.[0] || 'U'}
           </Avatar>
           <ListItemText
-            primary={user?.nombre || 'Usuario'}
-            secondary={user?.rol || 'Estudiante'}
+            primary={user?.nombre || user?.username || 'Usuario'}
+            secondary={getRoleDisplayName(role)}
             primaryTypographyProps={{ fontWeight: 600, fontSize: '14px', color: '#1A202C' }}
             secondaryTypographyProps={{ fontSize: '12px', color: '#718096' }}
           />

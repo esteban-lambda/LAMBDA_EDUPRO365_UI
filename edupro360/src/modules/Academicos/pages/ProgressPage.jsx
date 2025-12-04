@@ -35,7 +35,7 @@ export const ProgressPage = () => {
   const { data: progreso, isLoading, error } = useMiProgreso();
   const { data: asignaturas } = useMisAsignaturas();
 
-  const promedioGeneral = progreso?.promedio_general || 0;
+  const promedioGeneral = progreso?.promedio_general?.toFixed?.(2) || progreso?.promedio_general || 0;
   const totalCreditos = progreso?.total_creditos || 0;
   const creditosAprobados = progreso?.creditos_aprobados || 0;
 
@@ -45,10 +45,11 @@ export const ProgressPage = () => {
     return 'error';
   };
 
+  const asignaturasArray = Array.isArray(progreso?.asignaturas) ? progreso.asignaturas : [];
   const filteredAsignaturas =
     selectedAsignatura === 'todas'
-      ? progreso?.asignaturas || []
-      : progreso?.asignaturas?.filter((a) => a.id === selectedAsignatura) || [];
+      ? asignaturasArray
+      : asignaturasArray.filter((a) => a.id === selectedAsignatura);
 
   if (isLoading) {
     return (

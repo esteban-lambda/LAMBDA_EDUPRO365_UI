@@ -26,7 +26,7 @@ export const authService = {
   },
 
   getCurrentUser: async () => {
-    const { data } = await api.get('/usuarios/me/');
+    const { data } = await api.get('/usuarios/usuarios/me/');
     return data;
   },
 

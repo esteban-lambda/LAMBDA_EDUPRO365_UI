@@ -8,10 +8,14 @@ export const CoursesPage = () => {
 
     // Asignar colores dinámicamente a los cursos
     const colores = ['#2563eb', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4'];
-    const cursosConColor = cursos?.map((curso, index) => ({
+    
+    // Extraer el array de cursos de la respuesta (puede ser paginada o directa)
+    const cursosArray = Array.isArray(cursos) ? cursos : (cursos?.results || []);
+    
+    const cursosConColor = cursosArray.map((curso, index) => ({
         ...curso,
         color: curso.color || colores[index % colores.length],
-    })) || [];
+    }));
 
     return (
         <Layout>

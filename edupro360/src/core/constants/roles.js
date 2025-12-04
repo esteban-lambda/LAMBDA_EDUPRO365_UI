@@ -1,10 +1,14 @@
 /**
  * Constantes de roles del sistema
+ * Fuente única de verdad para roles en toda la aplicación
  */
 export const ROLES = {
-  ADMIN: 'administrador',
+  ADMINISTRADOR: 'administrador',
+  ADMIN: 'admin',
   DOCENTE: 'docente',
+  PROFESOR: 'profesor',
   ESTUDIANTE: 'estudiante',
+  SUPERUSER: 'superuser'
 };
 
 /**

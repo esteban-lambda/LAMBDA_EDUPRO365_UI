@@ -1,26 +1,40 @@
 import { Route } from 'react-router-dom';
-import { LoginPage } from './pages/LoginPage';
-import { UsersManagementPage } from './pages/UsersManagementPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { ProtectedRoute, RoleBasedRoute, ROLES } from '../../core';
+import { lazy, Suspense } from 'react';
+import { ProtectedRoute, RoleBasedRoute, LoadingSpinner, ROLES } from '../../core';
+
+// Lazy loading de páginas
+const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
+const UsersManagementPage = lazy(() => import('./pages/UsersManagementPage').then(m => ({ default: m.UsersManagementPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+
+const SuspenseWrapper = ({ children }) => (
+  <Suspense fallback={<LoadingSpinner />}>
+    {children}
+  </Suspense>
+);
 
 export const UsuariosRoutes = () => {
   return (
     <>
-      <Route path="/login" element={<LoginPage />} />
+      {/* Rutas públicas */}
+      <Route path="/login" element={<SuspenseWrapper><LoginPage /></SuspenseWrapper>} />
+      
+      {/* Rutas protegidas - Solo Administradores */}
       <Route
         path="/usuarios"
         element={
-          <RoleBasedRoute allowedRoles={[ROLES.ADMINISTRADOR]}>
-            <UsersManagementPage />
+          <RoleBasedRoute allowedRoles={[ROLES.ADMINISTRADOR, ROLES.ADMIN]}>
+            <SuspenseWrapper><UsersManagementPage /></SuspenseWrapper>
           </RoleBasedRoute>
         }
       />
+      
+      {/* Rutas protegidas - Todos los usuarios autenticados */}
       <Route
         path="/perfil"
         element={
           <ProtectedRoute>
-            <ProfilePage />
+            <SuspenseWrapper><ProfilePage /></SuspenseWrapper>
           </ProtectedRoute>
         }
       />
