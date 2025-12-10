@@ -2,9 +2,9 @@ import { Route } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { ProtectedRoute, RoleBasedRoute, LoadingSpinner, ROLES } from '../../core';
 
-// Lazy loading de páginas
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const CoursesPage = lazy(() => import('./pages/CoursesPage').then(m => ({ default: m.CoursesPage })));
+const CourseManagementPage = lazy(() => import('./pages/CourseManagementPage').then(m => ({ default: m.CourseManagementPage })));
 const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage').then(m => ({ default: m.CourseDetailPage })));
 const TasksPage = lazy(() => import('./pages/TasksPage').then(m => ({ default: m.TasksPage })));
 const TaskDetailPage = lazy(() => import('./pages/TaskDetailPage').then(m => ({ default: m.TaskDetailPage })));
@@ -12,6 +12,11 @@ const GradesPage = lazy(() => import('./pages/GradesPage').then(m => ({ default:
 const SubmissionsPage = lazy(() => import('./pages/SubmissionsPage').then(m => ({ default: m.SubmissionsPage })));
 const ProgressPage = lazy(() => import('./pages/ProgressPage').then(m => ({ default: m.ProgressPage })));
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then(m => ({ default: m.ReportsPage })));
+const SubjectsManagementPage = lazy(() => import('./pages/SubjectsManagementPage').then(m => ({ default: m.SubjectsManagementPage })));
+const StudentGradesPage = lazy(() => import('./pages/StudentGradesPage').then(m => ({ default: m.StudentGradesPage })));
+const NotificationsManagementPage = lazy(() => import('./pages/NotificationsManagementPage').then(m => ({ default: m.NotificationsManagementPage })));
+const MonthlyReportPage = lazy(() => import('./pages/MonthlyReportPage').then(m => ({ default: m.MonthlyReportPage })));
+const CreateTaskPage = lazy(() => import('./pages/CreateTaskPage').then(m => ({ default: m.CreateTaskPage })));
 
 const SuspenseWrapper = ({ children }) => (
   <Suspense fallback={<LoadingSpinner />}>
@@ -22,7 +27,6 @@ const SuspenseWrapper = ({ children }) => (
 export const AcademicosRoutes = () => {
   return (
     <>
-      {/* Dashboard - Todos los roles autenticados */}
       <Route
         path="/dashboard"
         element={
@@ -32,7 +36,6 @@ export const AcademicosRoutes = () => {
         }
       />
       
-      {/* Cursos/Asignaturas - Todos los roles */}
       <Route
         path="/cursos"
         element={
@@ -41,6 +44,16 @@ export const AcademicosRoutes = () => {
           </ProtectedRoute>
         }
       />
+      
+      <Route
+        path="/cursos/gestion"
+        element={
+          <RoleBasedRoute allowedRoles={[ROLES.ADMINISTRADOR, ROLES.ADMIN]}>
+            <SuspenseWrapper><CourseManagementPage /></SuspenseWrapper>
+          </RoleBasedRoute>
+        }
+      />
+      
       <Route
         path="/cursos/:id"
         element={
@@ -50,7 +63,6 @@ export const AcademicosRoutes = () => {
         }
       />
       
-      {/* Tareas - Todos los roles (con vistas diferentes por rol) */}
       <Route
         path="/tareas"
         element={
@@ -68,7 +80,6 @@ export const AcademicosRoutes = () => {
         }
       />
       
-      {/* Calificaciones - Estudiantes y Docentes */}
       <Route
         path="/calificaciones"
         element={
@@ -78,7 +89,6 @@ export const AcademicosRoutes = () => {
         }
       />
       
-      {/* Entregas - Todos los roles */}
       <Route
         path="/entregas"
         element={
@@ -88,7 +98,6 @@ export const AcademicosRoutes = () => {
         }
       />
       
-      {/* Progreso - Solo Estudiantes */}
       <Route
         path="/progreso"
         element={
@@ -98,13 +107,57 @@ export const AcademicosRoutes = () => {
         }
       />
       
-      {/* Reportes - Administradores y Docentes */}
       <Route
         path="/reportes"
         element={
           <RoleBasedRoute allowedRoles={[ROLES.DOCENTE, ROLES.PROFESOR]}>
             <SuspenseWrapper><ReportsPage /></SuspenseWrapper>
           </RoleBasedRoute>
+        }
+      />
+      
+      <Route
+        path="/academicos/asignaturas-gestion"
+        element={
+          <ProtectedRoute>
+            <SuspenseWrapper><SubjectsManagementPage /></SuspenseWrapper>
+          </ProtectedRoute>
+        }
+      />
+      
+      <Route
+        path="/academicos/mis-calificaciones"
+        element={
+          <ProtectedRoute>
+            <SuspenseWrapper><StudentGradesPage /></SuspenseWrapper>
+          </ProtectedRoute>
+        }
+      />
+      
+      <Route
+        path="/academicos/notificaciones"
+        element={
+          <ProtectedRoute>
+            <SuspenseWrapper><NotificationsManagementPage /></SuspenseWrapper>
+          </ProtectedRoute>
+        }
+      />
+      
+      <Route
+        path="/academicos/reportes-mensuales"
+        element={
+          <ProtectedRoute>
+            <SuspenseWrapper><MonthlyReportPage /></SuspenseWrapper>
+          </ProtectedRoute>
+        }
+      />
+      
+      <Route
+        path="/academicos/nueva-tarea"
+        element={
+          <ProtectedRoute>
+            <SuspenseWrapper><CreateTaskPage /></SuspenseWrapper>
+          </ProtectedRoute>
         }
       />
     </>

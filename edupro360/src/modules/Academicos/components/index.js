@@ -8,6 +8,11 @@ export { TaskFormDialog } from './Tasks/TaskFormDialog';
 // Grade components
 export { GradeDialog } from './Grades/GradeDialog';
 
+// Course Management components
+export { CourseFormDialog } from './Courses/CourseFormDialog';
+export { AssignTeacherDialog } from './Courses/AssignTeacherDialog';
+export { CourseManagementCard } from './Courses/CourseManagementCard';
+
 // Course Detail tabs
 export { InfoTab } from './CourseDetail/InfoTab';
 export { TasksTab } from './CourseDetail/TasksTab';

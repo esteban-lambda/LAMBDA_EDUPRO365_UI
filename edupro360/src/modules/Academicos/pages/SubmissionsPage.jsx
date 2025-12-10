@@ -22,9 +22,10 @@ import {
   Pending as PendingIcon,
   Cancel as CancelIcon,
 } from '@mui/icons-material';
-import { Layout } from '@/core/components/Layout';
+import { Layout, RoleGate } from '../../../core';
 import { useMisEntregas, useEntregasPendientes } from '../hooks';
-import { useAuth } from '../../Usuarios/hooks';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { ROLES } from '../../../core/constants/roles';
 import { MySubmissionsTab } from '../components/Submissions/MySubmissionsTab';
 import { PendingGradingTab } from '../components/Submissions/PendingGradingTab';
 
@@ -36,7 +37,7 @@ const TabPanel = ({ children, value, index }) => (
 
 export const SubmissionsPage = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAdmin, isDocente, isEstudiante, permissions } = useAuth();
   const [currentTab, setCurrentTab] = useState(0);
 
   const { data: misEntregas, isLoading: loadingMisEntregas } = useMisEntregas();
@@ -46,7 +47,8 @@ export const SubmissionsPage = () => {
   const misEntregasArray = Array.isArray(misEntregas) ? misEntregas : (misEntregas?.results || []);
   const pendientesArray = Array.isArray(pendientes) ? pendientes : (pendientes?.results || []);
 
-  const isDocente = user?.rol === 'docente' || user?.rol === 'administrador';
+  // Verificar si puede calificar
+  const canGrade = permissions.canGrade();
 
   const handleTabChange = (event, newValue) => {
     setCurrentTab(newValue);

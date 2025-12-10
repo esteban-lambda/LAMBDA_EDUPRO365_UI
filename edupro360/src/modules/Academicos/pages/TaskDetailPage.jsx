@@ -1,16 +1,22 @@
 import { Box, Typography, Chip, Button, Paper, Divider, Stack, Avatar, IconButton, Container, CircularProgress, Alert } from '@mui/material';
 import { ArrowBack, Download, Upload, InsertDriveFile, CalendarMonth, School, BarChart, Edit } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Layout, DownloadPanel, UploadFile } from '../../../core';
+import { Layout, DownloadPanel, UploadFile, RoleGate } from '../../../core';
 import { useTask, useEntregarTarea } from '../hooks/useTasks';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { ROLES } from '../../../core/constants/roles';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 export const TaskDetailPage = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { isAdmin, isDocente, isEstudiante, permissions } = useAuth();
     const { data: tarea, isLoading, error } = useTask(id);
     const entregarTarea = useEntregarTarea();
+
+    // Verificar permisos para gestionar la tarea
+    const canManageTask = isAdmin || (isDocente && permissions.canCreateTasks(tarea?.asignatura_data));
 
     const handleUploadEntrega = async (files) => {
         if (!files || files.length === 0) return;

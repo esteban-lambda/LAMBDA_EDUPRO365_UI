@@ -34,6 +34,11 @@ export const academicosService = {
     return data;
   },
 
+  getMisCalificaciones: async (filters = {}) => {
+    const { data } = await api.get('/academicos/calificaciones/mis-calificaciones/', { params: filters });
+    return data;
+  },
+
   getStudentReport: async (studentId) => {
     const { data } = await api.get(`/academicos/estudiantes/${studentId}/reporte/`);
     return data;

@@ -1,11 +1,49 @@
-import { Typography, Box, Chip, IconButton, Stack } from '@mui/material';
+import { useState } from 'react';
+import { Typography, Box, Chip, IconButton, Stack, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { CalendarMonth, MoreVert, TrendingUp, CheckCircle, ErrorOutline } from '@mui/icons-material';
+import { CalendarMonth, MoreVert, TrendingUp, CheckCircle, ErrorOutline, Edit, Delete, Visibility, Assignment } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
 
 export const TaskCard = ({ tarea }) => {
     const navigate = useNavigate();
+    const { can } = useAuth();
+    const [anchorEl, setAnchorEl] = useState(null);
+    const open = Boolean(anchorEl);
+
+    const handleMenuOpen = (event) => {
+        event.stopPropagation();
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleEdit = (e) => {
+        e.stopPropagation();
+        handleMenuClose();
+        navigate(`/academicos/tareas/${tarea.id}/editar`);
+    };
+
+    const handleViewSubmissions = (e) => {
+        e.stopPropagation();
+        handleMenuClose();
+        navigate(`/academicos/tareas/${tarea.id}/entregas`);
+    };
+
+    const handleDelete = (e) => {
+        e.stopPropagation();
+        handleMenuClose();
+        // Implementar lógica de eliminación
+    };
+
+    // Verificar si puede gestionar la tarea (editar, eliminar)
+    const canManageTask = can.canEditTarea(tarea.asignatura_data);
+    const canViewSubmissions = can.hasPermission('academicos.ver_entregas');
+    const canDeleteTask = can.hasPermission('academicos.eliminar_tarea');
+    const isStudent = !can.hasPermission('academicos.crear_tarea');
     
     // Validar que la fecha de entrega sea válida
     const fechaEntregaValida = tarea.fechaEntrega && !isNaN(new Date(tarea.fechaEntrega).getTime());
@@ -121,23 +159,79 @@ export const TaskCard = ({ tarea }) => {
                             },
                         }}
                     />
-                    <IconButton
-                        size="small"
-                        onClick={(e) => e.stopPropagation()}
-                        sx={{
-                            width: 32,
-                            height: 32,
-                            bgcolor: 'rgba(139, 92, 246, 0.1)',
-                            border: '2px solid rgba(139, 92, 246, 0.2)',
-                            transition: 'all 0.3s',
-                            '&:hover': {
-                                bgcolor: 'rgba(139, 92, 246, 0.2)',
-                                transform: 'rotate(90deg)',
-                            },
-                        }}
-                    >
-                        <MoreVert fontSize="small" sx={{ color: '#8b5cf6' }} />
-                    </IconButton>
+                    {canManageTask && (
+                        <>
+                            <IconButton
+                                size="small"
+                                onClick={handleMenuOpen}
+                                sx={{
+                                    width: 32,
+                                    height: 32,
+                                    bgcolor: 'rgba(139, 92, 246, 0.1)',
+                                    border: '2px solid rgba(139, 92, 246, 0.2)',
+                                    transition: 'all 0.3s',
+                                    '&:hover': {
+                                        bgcolor: 'rgba(139, 92, 246, 0.2)',
+                                        transform: 'rotate(90deg)',
+                                    },
+                                }}
+                            >
+                                <MoreVert fontSize="small" sx={{ color: '#8b5cf6' }} />
+                            </IconButton>
+                            <Menu
+                                anchorEl={anchorEl}
+                                open={open}
+                                onClose={handleMenuClose}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                {canViewSubmissions && (
+                                    <MenuItem onClick={handleViewSubmissions}>
+                                        <ListItemIcon>
+                                            <Assignment fontSize="small" />
+                                        </ListItemIcon>
+                                        <ListItemText>Ver entregas</ListItemText>
+                                    </MenuItem>
+                                )}
+                                {canManageTask && (
+                                    <MenuItem onClick={handleEdit}>
+                                        <ListItemIcon>
+                                            <Edit fontSize="small" />
+                                        </ListItemIcon>
+                                        <ListItemText>Editar</ListItemText>
+                                    </MenuItem>
+                                )}
+                                {canDeleteTask && (
+                                    <MenuItem onClick={handleDelete}>
+                                        <ListItemIcon>
+                                            <Delete fontSize="small" />
+                                        </ListItemIcon>
+                                        <ListItemText>Eliminar</ListItemText>
+                                    </MenuItem>
+                                )}
+                            </Menu>
+                        </>
+                    )}
+                    {isStudent && (
+                        <IconButton
+                            size="small"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/academicos/tareas/${tarea.id}`);
+                            }}
+                            sx={{
+                                width: 32,
+                                height: 32,
+                                bgcolor: 'rgba(139, 92, 246, 0.1)',
+                                border: '2px solid rgba(139, 92, 246, 0.2)',
+                                transition: 'all 0.3s',
+                                '&:hover': {
+                                    bgcolor: 'rgba(139, 92, 246, 0.2)',
+                                },
+                            }}
+                        >
+                            <Visibility fontSize="small" sx={{ color: '#8b5cf6' }} />
+                        </IconButton>
+                    )}
                 </Box>
 
                 {/* Asignatura con avatar mejorado */}

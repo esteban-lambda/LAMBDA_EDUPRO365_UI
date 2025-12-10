@@ -32,11 +32,9 @@ export const asignaturasService = {
   },
 
   // Asignar docente
-  asignarDocente: async (id, docenteId) => {
-    const { data } = await api.post(`/academicos/asignaturas/${id}/asignar-docente/`, {
-      docente_responsable: docenteId,
-    });
-    return data;
+  asignarDocente: async (id, data) => {
+    const { data: response } = await api.post(`/academicos/asignaturas/${id}/asignar-docente/`, data);
+    return response;
   },
 
   // Activar asignatura

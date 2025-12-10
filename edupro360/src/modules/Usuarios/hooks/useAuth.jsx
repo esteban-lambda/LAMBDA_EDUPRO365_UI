@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { getUserRole, isAdmin, isDocente, isEstudiante } from '../utils/roleHelpers';
+import * as permissions from '../../../core/utils/permissions';
 
 const AuthContext = createContext(null);
 
@@ -40,8 +41,58 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  // Funciones de utilidad para roles
+  // Funciones de utilidad para roles (mantener para compatibilidad)
   const userRole = user ? getUserRole(user) : null;
+
+  // Sistema de permisos basado en permisos específicos del backend
+  const permissionHelpers = {
+    // Verificación de permisos genéricos
+    hasPermission: (permission) => permissions.hasPermission(user, permission),
+    hasAnyPermission: (perms) => permissions.hasAnyPermission(user, perms),
+    hasAllPermissions: (perms) => permissions.hasAllPermissions(user, perms),
+    getUserPermissions: () => permissions.getUserPermissions(user),
+    
+    // Asignaturas
+    canCreateAsignatura: () => permissions.canCreateAsignatura(user),
+    canEditAsignatura: (asignatura) => permissions.canEditAsignatura(user, asignatura),
+    canDeleteAsignatura: () => permissions.canDeleteAsignatura(user),
+    canViewAsignaturas: () => permissions.canViewAsignaturas(user),
+    canAssignTeacher: () => permissions.canAssignTeacher(user),
+    canChangeAsignaturaStatus: () => permissions.canChangeAsignaturaStatus(user),
+    
+    // Tareas
+    canCreateTarea: (asignatura) => permissions.canCreateTarea(user, asignatura),
+    canEditTarea: (tarea) => permissions.canEditTarea(user, tarea),
+    canDeleteTarea: () => permissions.canDeleteTarea(user),
+    canViewTareas: () => permissions.canViewTareas(user),
+    canPublishTarea: () => permissions.canPublishTarea(user),
+    
+    // Calificaciones
+    canGrade: (asignatura) => permissions.canGrade(user, asignatura),
+    canViewCalificaciones: () => permissions.canViewCalificaciones(user),
+    canEditCalificacion: () => permissions.canEditCalificacion(user),
+    
+    // Entregas
+    canViewEntregas: () => permissions.canViewEntregas(user),
+    canReviewEntregas: () => permissions.canReviewEntregas(user),
+    
+    // Reportes y estadísticas
+    canViewAnalytics: () => permissions.canViewAnalytics(user),
+    canViewReports: () => permissions.canViewReports(user),
+    canGenerateReports: () => permissions.canGenerateReports(user),
+    canExportReports: () => permissions.canExportReports(user),
+    
+    // Períodos académicos
+    canManagePeriods: () => permissions.canManagePeriods(user),
+    
+    // Usuarios
+    canManageUsers: () => permissions.canManageUsers(user),
+    canAssignRoles: () => permissions.canAssignRoles(user),
+    canViewUserReports: () => permissions.canViewUserReports(user),
+    
+    // Utilidades
+    filterByPermissions: (items, permissionCheck) => permissions.filterByPermissions(items, user, permissionCheck)
+  };
 
   return (
     <AuthContext.Provider value={{ 
@@ -50,9 +101,13 @@ export const AuthProvider = ({ children }) => {
       logout, 
       loading,
       role: userRole,
+      // Mantener helpers de rol para compatibilidad
       isAdmin: isAdmin(user),
       isDocente: isDocente(user),
-      isEstudiante: isEstudiante(user)
+      isEstudiante: isEstudiante(user),
+      // Nuevo sistema de permisos
+      permissions: permissionHelpers,
+      can: permissionHelpers // Alias más corto
     }}>
       {children}
     </AuthContext.Provider>

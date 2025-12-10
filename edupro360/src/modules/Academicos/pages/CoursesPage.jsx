@@ -1,10 +1,15 @@
-import { Box, Typography, Card, CardContent, Grid, Chip, Container, CircularProgress } from '@mui/material';
-import { PeopleOutline, AssignmentOutlined, School } from '@mui/icons-material';
+import { Box, Typography, Card, CardContent, Grid, Chip, Container, CircularProgress, Button } from '@mui/material';
+import { PeopleOutline, AssignmentOutlined, School, Settings } from '@mui/icons-material';
 import { Layout } from '../../../core';
+import { PermissionGate } from '../../../core/components/PermissionGate';
+import { useAuth } from '../../Usuarios';
 import { useCourses } from '../hooks/useCourses';
+import { useNavigate } from 'react-router-dom';
 
 export const CoursesPage = () => {
     const { data: cursos, isLoading, error } = useCourses();
+    const { can } = useAuth();
+    const navigate = useNavigate();
 
     // Asignar colores dinámicamente a los cursos
     const colores = ['#2563eb', '#8b5cf6', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4'];
@@ -101,8 +106,35 @@ export const CoursesPage = () => {
                                 fontWeight: 400,
                             }}
                         >
-                            Gestiona tus cursos y consulta el progreso académico de cada asignatura
+                            {can.hasPermission('academicos.gestionar_todas_asignaturas') 
+                                ? 'Gestiona todas las asignaturas del sistema' 
+                                : can.hasPermission('academicos.editar_asignatura') 
+                                ? 'Gestiona tus asignaturas asignadas'
+                                : 'Consulta tus cursos inscritos y el progreso académico'}
                         </Typography>
+                        
+                        {/* Botón de Gestión solo para usuarios con permiso */}
+                        <PermissionGate requiredPermissions="academicos.gestionar_todas_asignaturas">
+                            <Box sx={{ mt: 3 }}>
+                                <Button
+                                    variant="contained"
+                                    size="large"
+                                    startIcon={<Settings />}
+                                    onClick={() => navigate('/cursos/gestion')}
+                                    sx={{
+                                        bgcolor: 'white',
+                                        color: '#667eea',
+                                        px: 4,
+                                        py: 1.5,
+                                        '&:hover': {
+                                            bgcolor: 'rgba(255,255,255,0.9)',
+                                        }
+                                    }}
+                                >
+                                    Gestionar Asignaturas
+                                </Button>
+                            </Box>
+                        </PermissionGate>
 
                         {/* Stats Cards */}
                         <Grid container spacing={3} sx={{ mt: 4 }}>

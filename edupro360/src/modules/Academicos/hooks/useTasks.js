@@ -1,11 +1,23 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tareasService } from '../services/tareasService';
 import { toast } from 'react-hot-toast';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
 
 export const useTasks = (params = {}) => {
+  const { isAdmin, user } = useAuth();
+
   return useQuery({
-    queryKey: ['tareas', params],
-    queryFn: () => tareasService.getTareas(params),
+    queryKey: ['tareas', params, isAdmin, user?.user_id],
+    queryFn: async () => {
+      // Administradores ven todas las tareas
+      if (isAdmin) {
+        return tareasService.getTareas(params);
+      }
+      
+      // Docentes y estudiantes ven solo sus tareas
+      // El backend ya filtra según el usuario autenticado
+      return tareasService.getMisTareas(params);
+    },
   });
 };
 

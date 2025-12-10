@@ -25,12 +25,13 @@ import {
   Edit as EditIcon,
 } from '@mui/icons-material';
 import { useAsignatura } from '../hooks';
-import { Layout } from '@/core/components/Layout';
+import { Layout, RoleGate } from '../../../core';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { ROLES } from '../../../core/constants/roles';
 import { InfoTab } from '../components/CourseDetail/InfoTab';
 import { TasksTab } from '../components/CourseDetail/TasksTab';
 import { GradesTab } from '../components/CourseDetail/GradesTab';
 import { StudentsTab } from '../components/CourseDetail/StudentsTab';
-import { Can } from '@/core';
 
 const TabPanel = ({ children, value, index, ...other }) => (
   <div
@@ -48,6 +49,7 @@ export const CourseDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [currentTab, setCurrentTab] = useState(0);
+  const { isAdmin, isDocente, isEstudiante, permissions } = useAuth();
   
   const { data: asignatura, isLoading, error } = useAsignatura(id);
 

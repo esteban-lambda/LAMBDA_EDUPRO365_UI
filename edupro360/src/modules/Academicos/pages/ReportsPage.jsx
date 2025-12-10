@@ -20,8 +20,11 @@ import {
   Download as DownloadIcon,
   Send as SendIcon,
 } from '@mui/icons-material';
-import { Layout } from '@/core/components/Layout';
+import { Layout, RoleGate } from '../../../core';
 import { useDashboardAnalytics, useGenerarReporte } from '../hooks';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { ROLES } from '../../../core/constants/roles';
+import { Navigate } from 'react-router-dom';
 import { StatisticsTab } from '../components/Reports/StatisticsTab';
 import { TrendsTab } from '../components/Reports/TrendsTab';
 import { RankingTab } from '../components/Reports/RankingTab';
@@ -34,6 +37,12 @@ const TabPanel = ({ children, value, index }) => (
 
 export const ReportsPage = () => {
   const [currentTab, setCurrentTab] = useState(0);
+  const { isAdmin, isDocente, permissions } = useAuth();
+
+  // Solo admins y docentes pueden ver reportes
+  if (!permissions.canViewReports()) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const { data: analytics, isLoading, error } = useDashboardAnalytics();
   const { mutate: generarReporte, isPending: isGenerating } = useGenerarReporte();

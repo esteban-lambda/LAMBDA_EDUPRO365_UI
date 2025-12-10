@@ -1,7 +1,31 @@
-import { Card, CardContent, Typography, Box, CircularProgress } from '@mui/material';
-import { TrendingUp, TrendingDown, Remove } from '@mui/icons-material';
+import { Card, CardContent, Typography, Box, CircularProgress, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
+import { TrendingUp, TrendingDown, Remove, MoreVert, Edit, Visibility } from '@mui/icons-material';
+import { useState } from 'react';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 export const GradeCard = ({ calificacion }) => {
+    const { can } = useAuth();
+    const navigate = useNavigate();
+    const [anchorEl, setAnchorEl] = useState(null);
+    const open = Boolean(anchorEl);
+
+    const handleMenuOpen = (event) => {
+        event.stopPropagation();
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleMenuClose = () => {
+        setAnchorEl(null);
+    };
+
+    const handleEdit = () => {
+        handleMenuClose();
+        navigate(`/academicos/calificaciones/${calificacion.id}/editar`);
+    };
+
+    const canEdit = can.canGrade(calificacion.asignatura_data);
+
     const nota = calificacion.nota || calificacion.calificacion || 0;
     const notaMaxima = calificacion.notaMaxima || calificacion.nota_maxima || 100;
     const materia = calificacion.materia || calificacion.nombre_materia || calificacion.asignatura || 'Sin nombre';
@@ -58,26 +82,43 @@ export const GradeCard = ({ calificacion }) => {
                         sx={{
                             color: 'text.secondary',
                             fontWeight: 600,
+                            fontSize: '0.875rem',
                             textTransform: 'uppercase',
-                            letterSpacing: 0.5,
-                            fontSize: '0.75rem',
+                            letterSpacing: '0.5px',
                         }}
                     >
                         {materia}
                     </Typography>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                            bgcolor: `${getColor()}15`,
-                            px: 1,
-                            py: 0.5,
-                            borderRadius: 1,
-                            border: `1px solid ${getColor()}30`,
-                        }}
-                    >
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                         {getTrendIcon()}
+                        {canEdit && (
+                            <>
+                                <IconButton
+                                    size="small"
+                                    onClick={handleMenuOpen}
+                                    sx={{
+                                        color: 'text.secondary',
+                                        '&:hover': { color: color },
+                                    }}
+                                >
+                                    <MoreVert fontSize="small" />
+                                </IconButton>
+                                <Menu
+                                    anchorEl={anchorEl}
+                                    open={open}
+                                    onClose={handleMenuClose}
+                                >
+                                    {canEdit && (
+                                        <MenuItem onClick={handleEdit}>
+                                            <ListItemIcon>
+                                                <Edit fontSize="small" />
+                                            </ListItemIcon>
+                                            <ListItemText>Editar calificación</ListItemText>
+                                        </MenuItem>
+                                    )}
+                                </Menu>
+                            </>
+                        )}
                     </Box>
                 </Box>
 

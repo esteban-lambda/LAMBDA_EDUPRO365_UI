@@ -1,0 +1,448 @@
+import { useState, useEffect } from 'react';
+import {
+    Box,
+    Container,
+    Paper,
+    Typography,
+    Button,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    IconButton,
+    Chip,
+    TextField,
+    InputAdornment,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    MenuItem,
+    Grid
+} from '@mui/material';
+import {
+    Add,
+    Edit,
+    Delete,
+    Search,
+    Refresh,
+    PersonAdd,
+    CheckCircle,
+    Cancel
+} from '@mui/icons-material';
+import { useSnackbar } from 'notistack';
+import { asignaturasService } from '../services/asignaturasService';
+import { periodosService } from '../services/periodosService';
+
+export const SubjectsManagementPage = () => {
+    const { enqueueSnackbar } = useSnackbar();
+    const [asignaturas, setAsignaturas] = useState([]);
+    const [periodos, setPeriodos] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [openDialog, setOpenDialog] = useState(false);
+    const [editingAsignatura, setEditingAsignatura] = useState(null);
+    const [formData, setFormData] = useState({
+        nombre: '',
+        codigo: '',
+        descripcion: '',
+        estado: 'planificacion',
+        periodo_academico: '',
+        creditos: 0,
+        horas_semanales: 0,
+        cupo_maximo: 30
+    });
+    const [errors, setErrors] = useState({});
+
+    const estadoColors = {
+        activa: 'success',
+        inactiva: 'default',
+        planificacion: 'warning',
+        suspendida: 'error'
+    };
+
+    const estadoLabels = {
+        activa: 'Activa',
+        inactiva: 'Inactiva',
+        planificacion: 'En Planificación',
+        suspendida: 'Suspendida'
+    };
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const loadData = async () => {
+        setIsLoading(true);
+        try {
+            const [asignaturasData, periodosData] = await Promise.all([
+                asignaturasService.getAll(),
+                periodosService.getAll()
+            ]);
+            setAsignaturas(asignaturasData.results || asignaturasData);
+            setPeriodos(periodosData.results || periodosData);
+        } catch (error) {
+            console.error('Error cargando datos:', error);
+            enqueueSnackbar('Error al cargar datos', { variant: 'error' });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleOpenDialog = (asignatura = null) => {
+        if (asignatura) {
+            setEditingAsignatura(asignatura);
+            setFormData({
+                nombre: asignatura.nombre,
+                codigo: asignatura.codigo,
+                descripcion: asignatura.descripcion || '',
+                estado: asignatura.estado,
+                periodo_academico: asignatura.periodo_academico?.id || '',
+                creditos: asignatura.creditos,
+                horas_semanales: asignatura.horas_semanales,
+                cupo_maximo: asignatura.cupo_maximo
+            });
+        } else {
+            setEditingAsignatura(null);
+            setFormData({
+                nombre: '',
+                codigo: '',
+                descripcion: '',
+                estado: 'planificacion',
+                periodo_academico: '',
+                creditos: 0,
+                horas_semanales: 0,
+                cupo_maximo: 30
+            });
+        }
+        setErrors({});
+        setOpenDialog(true);
+    };
+
+    const handleCloseDialog = () => {
+        setOpenDialog(false);
+        setEditingAsignatura(null);
+        setErrors({});
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const validate = () => {
+        const newErrors = {};
+        if (!formData.nombre.trim()) newErrors.nombre = 'El nombre es requerido';
+        if (!formData.codigo.trim()) newErrors.codigo = 'El código es requerido';
+        if (!formData.periodo_academico) newErrors.periodo_academico = 'El período académico es requerido';
+        if (formData.creditos < 0) newErrors.creditos = 'Los créditos deben ser positivos';
+        if (formData.horas_semanales < 0) newErrors.horas_semanales = 'Las horas deben ser positivas';
+        if (formData.cupo_maximo <= 0) newErrors.cupo_maximo = 'El cupo debe ser mayor a 0';
+        
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSubmit = async () => {
+        if (!validate()) return;
+
+        setIsLoading(true);
+        try {
+            if (editingAsignatura) {
+                await asignaturasService.update(editingAsignatura.id, formData);
+                enqueueSnackbar('Asignatura actualizada exitosamente', { variant: 'success' });
+            } else {
+                await asignaturasService.create(formData);
+                enqueueSnackbar('Asignatura creada exitosamente', { variant: 'success' });
+            }
+            handleCloseDialog();
+            loadData();
+        } catch (error) {
+            console.error('Error guardando asignatura:', error);
+            const errorMsg = error.response?.data?.codigo?.[0] || 
+                           error.response?.data?.error || 
+                           'Error al guardar la asignatura';
+            enqueueSnackbar(errorMsg, { variant: 'error' });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleChangeEstado = async (id, nuevoEstado) => {
+        try {
+            await asignaturasService.cambiarEstado(id, nuevoEstado);
+            enqueueSnackbar('Estado actualizado', { variant: 'success' });
+            loadData();
+        } catch (error) {
+            console.error('Error cambiando estado:', error);
+            enqueueSnackbar('Error al cambiar estado', { variant: 'error' });
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!window.confirm('¿Está seguro de eliminar esta asignatura?')) return;
+
+        try {
+            await asignaturasService.delete(id);
+            enqueueSnackbar('Asignatura eliminada', { variant: 'success' });
+            loadData();
+        } catch (error) {
+            console.error('Error eliminando asignatura:', error);
+            enqueueSnackbar('Error al eliminar asignatura', { variant: 'error' });
+        }
+    };
+
+    const filteredAsignaturas = asignaturas.filter(a =>
+        a.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        a.codigo.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    return (
+        <Container maxWidth="xl" sx={{ py: 4 }}>
+            <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="h4" sx={{ fontWeight: 700 }}>
+                    Gestión de Asignaturas
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Button
+                        variant="outlined"
+                        startIcon={<Refresh />}
+                        onClick={loadData}
+                        disabled={isLoading}
+                    >
+                        Actualizar
+                    </Button>
+                    <Button
+                        variant="contained"
+                        startIcon={<Add />}
+                        onClick={() => handleOpenDialog()}
+                        sx={{ bgcolor: '#4169FF' }}
+                    >
+                        Nueva Asignatura
+                    </Button>
+                </Box>
+            </Box>
+
+            <Paper elevation={0} sx={{ p: 3, mb: 3 }}>
+                <TextField
+                    fullWidth
+                    placeholder="Buscar por nombre o código..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
+            </Paper>
+
+            <TableContainer component={Paper} elevation={0}>
+                <Table>
+                    <TableHead sx={{ bgcolor: '#F7FAFC' }}>
+                        <TableRow>
+                            <TableCell><strong>Código</strong></TableCell>
+                            <TableCell><strong>Nombre</strong></TableCell>
+                            <TableCell><strong>Período</strong></TableCell>
+                            <TableCell><strong>Docente</strong></TableCell>
+                            <TableCell><strong>Créditos</strong></TableCell>
+                            <TableCell><strong>Estado</strong></TableCell>
+                            <TableCell align="center"><strong>Acciones</strong></TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
+                        {filteredAsignaturas.map((asignatura) => (
+                            <TableRow key={asignatura.id} hover>
+                                <TableCell>{asignatura.codigo}</TableCell>
+                                <TableCell>{asignatura.nombre}</TableCell>
+                                <TableCell>
+                                    {asignatura.periodo_academico?.nombre || 'Sin período'}
+                                </TableCell>
+                                <TableCell>
+                                    {asignatura.docente_responsable?.nombre_completo || 'Sin asignar'}
+                                </TableCell>
+                                <TableCell>{asignatura.creditos}</TableCell>
+                                <TableCell>
+                                    <Chip
+                                        label={estadoLabels[asignatura.estado]}
+                                        color={estadoColors[asignatura.estado]}
+                                        size="small"
+                                    />
+                                </TableCell>
+                                <TableCell align="center">
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleOpenDialog(asignatura)}
+                                        color="primary"
+                                    >
+                                        <Edit />
+                                    </IconButton>
+                                    {asignatura.estado === 'planificacion' && (
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handleChangeEstado(asignatura.id, 'activa')}
+                                            color="success"
+                                        >
+                                            <CheckCircle />
+                                        </IconButton>
+                                    )}
+                                    {asignatura.estado === 'activa' && (
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handleChangeEstado(asignatura.id, 'inactiva')}
+                                            color="warning"
+                                        >
+                                            <Cancel />
+                                        </IconButton>
+                                    )}
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleDelete(asignatura.id)}
+                                        color="error"
+                                    >
+                                        <Delete />
+                                    </IconButton>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+
+            {/* Dialog para crear/editar asignatura */}
+            <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="md" fullWidth>
+                <DialogTitle>
+                    {editingAsignatura ? 'Editar Asignatura' : 'Nueva Asignatura'}
+                </DialogTitle>
+                <DialogContent>
+                    <Grid container spacing={2} sx={{ mt: 1 }}>
+                        <Grid item xs={12} md={6}>
+                            <TextField
+                                fullWidth
+                                label="Código"
+                                name="codigo"
+                                value={formData.codigo}
+                                onChange={handleChange}
+                                error={!!errors.codigo}
+                                helperText={errors.codigo}
+                                disabled={!!editingAsignatura}
+                            />
+                        </Grid>
+                        <Grid item xs={12} md={6}>
+                            <TextField
+                                fullWidth
+                                label="Nombre"
+                                name="nombre"
+                                value={formData.nombre}
+                                onChange={handleChange}
+                                error={!!errors.nombre}
+                                helperText={errors.nombre}
+                            />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField
+                                fullWidth
+                                label="Descripción"
+                                name="descripcion"
+                                value={formData.descripcion}
+                                onChange={handleChange}
+                                multiline
+                                rows={3}
+                            />
+                        </Grid>
+                        <Grid item xs={12} md={6}>
+                            <TextField
+                                fullWidth
+                                select
+                                label="Período Académico"
+                                name="periodo_academico"
+                                value={formData.periodo_academico}
+                                onChange={handleChange}
+                                error={!!errors.periodo_academico}
+                                helperText={errors.periodo_academico}
+                            >
+                                {periodos.map((periodo) => (
+                                    <MenuItem key={periodo.id} value={periodo.id}>
+                                        {periodo.nombre}
+                                    </MenuItem>
+                                ))}
+                            </TextField>
+                        </Grid>
+                        <Grid item xs={12} md={6}>
+                            <TextField
+                                fullWidth
+                                select
+                                label="Estado"
+                                name="estado"
+                                value={formData.estado}
+                                onChange={handleChange}
+                            >
+                                <MenuItem value="planificacion">En Planificación</MenuItem>
+                                <MenuItem value="activa">Activa</MenuItem>
+                                <MenuItem value="inactiva">Inactiva</MenuItem>
+                                <MenuItem value="suspendida">Suspendida</MenuItem>
+                            </TextField>
+                        </Grid>
+                        <Grid item xs={12} md={4}>
+                            <TextField
+                                fullWidth
+                                type="number"
+                                label="Créditos"
+                                name="creditos"
+                                value={formData.creditos}
+                                onChange={handleChange}
+                                error={!!errors.creditos}
+                                helperText={errors.creditos}
+                            />
+                        </Grid>
+                        <Grid item xs={12} md={4}>
+                            <TextField
+                                fullWidth
+                                type="number"
+                                label="Horas Semanales"
+                                name="horas_semanales"
+                                value={formData.horas_semanales}
+                                onChange={handleChange}
+                                error={!!errors.horas_semanales}
+                                helperText={errors.horas_semanales}
+                            />
+                        </Grid>
+                        <Grid item xs={12} md={4}>
+                            <TextField
+                                fullWidth
+                                type="number"
+                                label="Cupo Máximo"
+                                name="cupo_maximo"
+                                value={formData.cupo_maximo}
+                                onChange={handleChange}
+                                error={!!errors.cupo_maximo}
+                                helperText={errors.cupo_maximo}
+                            />
+                        </Grid>
+                    </Grid>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleCloseDialog}>Cancelar</Button>
+                    <Button
+                        onClick={handleSubmit}
+                        variant="contained"
+                        disabled={isLoading}
+                        sx={{ bgcolor: '#4169FF' }}
+                    >
+                        {editingAsignatura ? 'Actualizar' : 'Crear'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        </Container>
+    );
+};

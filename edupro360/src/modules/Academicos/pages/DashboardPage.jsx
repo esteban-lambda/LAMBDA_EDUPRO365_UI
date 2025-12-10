@@ -1,8 +1,10 @@
 import { Box, Grid, Card, CardContent, Typography, Avatar, LinearProgress, Chip, IconButton, List, ListItem, ListItemText, ListItemAvatar, Divider, CircularProgress, Alert } from '@mui/material';
 import { Assignment, TrendingUp, CheckCircle, Schedule, ArrowForward, Warning } from '@mui/icons-material';
 import { Layout } from '../../../core';
+import { PermissionGate } from '../../../core/components/PermissionGate';
 import { useNavigate } from 'react-router-dom';
 import { useDashboard } from '../hooks';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
 
 // StatCard component - Tarjeta de estadística
 const StatCard = ({ title, value, icon, color, subtitle }) => (
@@ -32,7 +34,20 @@ const StatCard = ({ title, value, icon, color, subtitle }) => (
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
+  const { can, user } = useAuth();
   const { resumen, proximasEntregas, calificacionesRecientes, progresoPorAsignatura } = useDashboard();
+
+  // Mensaje de bienvenida personalizado
+  const getWelcomeMessage = () => {
+    const nombre = user?.nombre || user?.first_name || 'Usuario';
+    if (can.hasPermission('academicos.ver_todas_calificaciones')) {
+      return `Panel administrativo - Vista general del sistema`;
+    }
+    if (can.hasPermission('academicos.editar_asignatura')) {
+      return `Bienvenido, Profesor ${nombre}. Resumen de tus asignaturas`;
+    }
+    return `Bienvenido, ${nombre}. Aquí está tu resumen académico`;
+  };
 
   // Loading state
   if (resumen.isLoading || proximasEntregas.isLoading || calificacionesRecientes.isLoading || progresoPorAsignatura.isLoading) {

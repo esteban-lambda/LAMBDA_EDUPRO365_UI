@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Box, Grid, TextField, Button, Typography, InputAdornment, IconButton, Link, Checkbox, FormControlLabel } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Box, Grid, TextField, Button, Typography, InputAdornment, IconButton, Checkbox, FormControlLabel, Alert } from '@mui/material';
+import { Link } from 'react-router-dom';
 import { Visibility, VisibilityOff, Email, Lock, SchoolOutlined } from '@mui/icons-material';
 import { useLogin } from '../hooks/useLogin';
 
@@ -7,11 +8,40 @@ export const LoginForm = () => {
     const [credentials, setCredentials] = useState({ email: '', password: '' });
     const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
+    const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
     const { login, isLoading } = useLogin();
+
+    const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
+
+    // Cargar script de reCAPTCHA v3
+    useEffect(() => {
+        const script = document.createElement('script');
+        script.src = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => setRecaptchaLoaded(true);
+        document.head.appendChild(script);
+
+        return () => {
+            document.head.removeChild(script);
+        };
+    }, [RECAPTCHA_SITE_KEY]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await login(credentials);
+        
+        // Ejecutar reCAPTCHA v3 (invisible)
+        if (recaptchaLoaded && window.grecaptcha) {
+            try {
+                const token = await window.grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'login' });
+                await login({ ...credentials, captchaToken: token });
+            } catch (error) {
+                console.error('Error al obtener token de reCAPTCHA:', error);
+                await login({ ...credentials });
+            }
+        } else {
+            await login({ ...credentials });
+        }
     };
 
     return (
@@ -234,21 +264,39 @@ export const LoginForm = () => {
                                 }
                             />
                             <Link 
-                                href="#" 
-                                variant="body2" 
-                                sx={{ 
+                                to="/forgot-password"
+                                style={{ 
                                     color: '#4169FF',
                                     textDecoration: 'none',
                                     fontWeight: 500,
-                                    fontSize: '14px',
-                                    '&:hover': {
-                                        textDecoration: 'underline',
-                                    }
+                                    fontSize: '14px'
                                 }}
                             >
                                 ¿Olvidaste tu contraseña?
                             </Link>
                         </Box>
+
+                        {/* reCAPTCHA v3 badge (invisible, automático) */}
+                        <Typography 
+                            variant="caption" 
+                            sx={{ 
+                                color: '#718096', 
+                                fontSize: '11px',
+                                mb: 3,
+                                display: 'block',
+                                textAlign: 'center'
+                            }}
+                        >
+                            Este sitio está protegido por reCAPTCHA y se aplican la{' '}
+                            <Link href="https://policies.google.com/privacy" target="_blank" sx={{ color: '#4169FF' }}>
+                                Política de Privacidad
+                            </Link>
+                            {' '}y los{' '}
+                            <Link href="https://policies.google.com/terms" target="_blank" sx={{ color: '#4169FF' }}>
+                                Términos de Servicio
+                            </Link>
+                            {' '}de Google.
+                        </Typography>
 
                         <Button
                             fullWidth
@@ -276,6 +324,21 @@ export const LoginForm = () => {
                         >
                             {isLoading ? 'Cargando...' : 'Iniciar Sesión'}
                         </Button>
+
+                        <Typography variant="body2" sx={{ mt: 3, textAlign: 'center', color: '#718096' }}>
+                            ¿No tienes cuenta?{' '}
+                            <Link 
+                                href="/register" 
+                                sx={{ 
+                                    color: '#4169FF', 
+                                    fontWeight: 600,
+                                    textDecoration: 'none',
+                                    '&:hover': { textDecoration: 'underline' }
+                                }}
+                            >
+                                Regístrate
+                            </Link>
+                        </Typography>
                     </Box>
                 </Box>
             </Box>

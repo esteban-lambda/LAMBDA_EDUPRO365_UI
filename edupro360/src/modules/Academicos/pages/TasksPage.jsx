@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { Box, Typography, TextField, InputAdornment, Chip, ToggleButtonGroup, ToggleButton, Grid, Button, Container, Stack, Fade, CircularProgress } from '@mui/material';
+import { Box, Typography, TextField, InputAdornment, Chip, ToggleButtonGroup, ToggleButton, Grid, Button, Container, Stack, Fade, CircularProgress, Alert } from '@mui/material';
 import { Search, ViewList, CalendarMonth, Add, FilterList, TrendingUp } from '@mui/icons-material';
 import { TaskCard } from '../components/TaskCard';
 import { useTasks } from '../hooks/useTasks';
-import { Layout } from '../../../core';
+import { Layout, PermissionGate } from '../../../core';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 export const TasksPage = () => {
+    const { isAdmin, isDocente, isEstudiante, can } = useAuth();
+    const navigate = useNavigate();
     const { data: tareas, isLoading, error } = useTasks();
     const [searchQuery, setSearchQuery] = useState('');
     const [filterStatus, setFilterStatus] = useState('all');
@@ -27,6 +31,17 @@ export const TasksPage = () => {
         const matchesStatus = filterStatus === 'all' || task.estado?.toLowerCase() === filterStatus;
         return matchesSearch && matchesStatus;
     });
+
+    // Determinar mensaje según permisos
+    const getRoleMessage = () => {
+        if (can.hasPermission('academicos.calificar_entregas')) {
+            return 'Gestiona las tareas de tus asignaturas, revisa entregas y califica a tus estudiantes';
+        }
+        if (can.hasPermission('academicos.ver_estadisticas')) {
+            return 'Vista completa de todas las tareas del sistema y gestión integral';
+        }
+        return 'Visualiza tus tareas asignadas, realiza entregas y monitorea tus calificaciones';
+    };
 
     if (isLoading) return (
         <Layout>
@@ -132,8 +147,20 @@ export const TasksPage = () => {
                                 Gestión de Tareas
                             </Typography>
                             <Typography variant="body1" sx={{ opacity: 0.7, fontWeight: 400, mb: 4, maxWidth: 500 }}>
-                                Panel centralizado para administrar entregas, revisar calificaciones y mantener tu progreso académico actualizado
+                                {getRoleMessage()}
                             </Typography>
+
+                            {/* Alerta informativa según permisos */}
+                            {!can.hasPermission('academicos.crear_tarea') && (
+                                <Alert severity="info" sx={{ mb: 3, maxWidth: 500 }}>
+                                    Consulta tus tareas pendientes y revisa tus calificaciones
+                                </Alert>
+                            )}
+                            {can.hasPermission('academicos.crear_tarea') && (
+                                <Alert severity="info" sx={{ mb: 3, maxWidth: 500 }}>
+                                    Puedes crear y gestionar tareas en tus asignaturas asignadas
+                                </Alert>
+                            )}
 
                             {/* Stats Cards con diseño único */}
                             <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
@@ -223,30 +250,34 @@ export const TasksPage = () => {
                                 </Box>
                             </Stack>
                         </Box>
-                        <Button
-                            variant="contained"
-                            size="large"
-                            startIcon={<Add />}
-                            sx={{
-                                background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
-                                color: 'white',
-                                borderRadius: '16px',
-                                px: 4,
-                                py: 2,
-                                fontWeight: 800,
-                                fontSize: '1rem',
-                                textTransform: 'none',
-                                boxShadow: '0 10px 30px rgba(139, 92, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-                                border: '1px solid rgba(255, 255, 255, 0.1)',
-                                position: 'relative',
-                                overflow: 'hidden',
-                                '&::before': {
-                                    content: '""',
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: '-100%',
-                                    width: '100%',
-                                    height: '100%',
+                        
+                        {/* Botón crear tarea - solo para usuarios con permiso */}
+                        <PermissionGate requiredPermissions="academicos.crear_tarea">
+                            <Button
+                                variant="contained"
+                                size="large"
+                                startIcon={<Add />}
+                                onClick={() => navigate('/academicos/tareas/crear')}
+                                sx={{
+                                    background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                                    color: 'white',
+                                    borderRadius: '16px',
+                                    px: 4,
+                                    py: 2,
+                                    fontWeight: 800,
+                                    fontSize: '1rem',
+                                    textTransform: 'none',
+                                    boxShadow: '0 10px 30px rgba(139, 92, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                                    position: 'relative',
+                                    overflow: 'hidden',
+                                    '&::before': {
+                                        content: '""',
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: '-100%',
+                                        width: '100%',
+                                        height: '100%',
                                     background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent)',
                                     transition: 'left 0.5s',
                                 },
@@ -258,9 +289,10 @@ export const TasksPage = () => {
                                     },
                                 },
                             }}
-                        >
-                            Nueva Tarea
-                        </Button>
+                            >
+                                Agregar Tarea
+                            </Button>
+                        </PermissionGate>
                     </Box>
                 </Box>
 

@@ -1,11 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cursosService } from '../services/cursosService';
+import { asignaturasService } from '../services/asignaturasService';
 import { toast } from 'react-hot-toast';
+import { useAuth } from '../../Usuarios';
 
 export const useCourses = (params = {}) => {
+  const { isAdmin, isDocente, isEstudiante } = useAuth();
+
   return useQuery({
-    queryKey: ['cursos', params],
-    queryFn: () => cursosService.getMisCursos(params),
+    queryKey: ['cursos', params, isAdmin, isDocente],
+    queryFn: async () => {
+      // Si es admin, obtener todas las asignaturas
+      if (isAdmin) {
+        return asignaturasService.getAll(params);
+      }
+      // Si es docente o estudiante, obtener solo sus asignaturas
+      return asignaturasService.getMisAsignaturas(params);
+    },
   });
 };
 

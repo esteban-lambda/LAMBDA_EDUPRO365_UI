@@ -23,14 +23,17 @@ import {
   Star as StarIcon,
   EmojiEvents as EmojiEventsIcon,
 } from '@mui/icons-material';
-import { Layout } from '@/core/components/Layout';
+import { Layout, RoleGate } from '../../../core';
 import { useMiProgreso, useMisAsignaturas } from '../hooks';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { ROLES } from '../../../core/constants/roles';
 import { ProgressChart } from '../components/Progress/ProgressChart';
 import { GradesDistribution } from '../components/Progress/GradesDistribution';
 import { PerformanceTimeline } from '../components/Progress/PerformanceTimeline';
 
 export const ProgressPage = () => {
   const [selectedAsignatura, setSelectedAsignatura] = useState('todas');
+  const { isAdmin, isDocente, isEstudiante } = useAuth();
 
   const { data: progreso, isLoading, error } = useMiProgreso();
   const { data: asignaturas } = useMisAsignaturas();

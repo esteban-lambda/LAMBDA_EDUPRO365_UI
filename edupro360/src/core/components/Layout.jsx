@@ -1,56 +1,160 @@
 import { Box, AppBar, Toolbar, Typography, IconButton, Avatar, Menu, MenuItem, Drawer, List, ListItem, ListItemIcon, ListItemText, ListItemButton, Divider } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu as MenuIcon, Dashboard, Assignment, Grade, Settings, Logout, Person, AssignmentTurnedIn, TrendingUp, Assessment, ManageAccounts, School } from '@mui/icons-material';
+import { 
+  Menu as MenuIcon, 
+  Dashboard, 
+  Assignment, 
+  Grade, 
+  Settings, 
+  Logout, 
+  Person, 
+  AssignmentTurnedIn, 
+  TrendingUp, 
+  Assessment, 
+  ManageAccounts, 
+  School,
+  Notifications,
+  Security,
+  LibraryBooks,
+  AddTask
+} from '@mui/icons-material';
 import { useAuth, getRoleDisplayName } from '../../modules/Usuarios';
-import { ROLES } from '../constants';
+import { PermissionGate } from './PermissionGate';
 
 const drawerWidth = 240;
 
-// Menú para Administradores
-const adminMenuItems = [
-  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
-  { text: 'Gestión de Usuarios', icon: <ManageAccounts />, path: '/usuarios', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
-  { text: 'Asignaturas', icon: <School />, path: '/cursos', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
-  { text: 'Reportes', icon: <Assessment />, path: '/reportes', roles: [ROLES.ADMINISTRADOR, ROLES.ADMIN] },
-];
-
-// Menú para Docentes
-const docenteMenuItems = [
-  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
-  { text: 'Mis Asignaturas', icon: <School />, path: '/cursos', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
-  { text: 'Tareas', icon: <Assignment />, path: '/tareas', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
-  { text: 'Entregas', icon: <AssignmentTurnedIn />, path: '/entregas', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
-  { text: 'Calificaciones', icon: <Grade />, path: '/calificaciones', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
-  { text: 'Reportes', icon: <Assessment />, path: '/reportes', roles: [ROLES.DOCENTE, ROLES.PROFESOR] },
-];
-
-// Menú para Estudiantes
-const estudianteMenuItems = [
-  { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard', roles: [ROLES.ESTUDIANTE] },
-  { text: 'Mis Cursos', icon: <School />, path: '/cursos', roles: [ROLES.ESTUDIANTE] },
-  { text: 'Tareas', icon: <Assignment />, path: '/tareas', roles: [ROLES.ESTUDIANTE] },
-  { text: 'Mis Entregas', icon: <AssignmentTurnedIn />, path: '/entregas', roles: [ROLES.ESTUDIANTE] },
-  { text: 'Calificaciones', icon: <Grade />, path: '/calificaciones', roles: [ROLES.ESTUDIANTE] },
-  { text: 'Mi Progreso', icon: <TrendingUp />, path: '/progreso', roles: [ROLES.ESTUDIANTE] },
+// Menú basado en permisos - Cada item se muestra según los permisos del usuario
+const menuItems = [
+  // Dashboard - Todos los usuarios autenticados
+  { 
+    text: 'Dashboard', 
+    icon: <Dashboard />, 
+    path: '/dashboard',
+    alwaysShow: true // Visible para todos los autenticados
+  },
+  
+  // Gestión de Usuarios - Requiere permiso de gestión
+  { 
+    text: 'Gestión de Usuarios', 
+    icon: <ManageAccounts />, 
+    path: '/usuarios',
+    permissions: ['usuarios.gestionar_usuarios']
+  },
+  
+  // Permisos y Roles - Solo administradores
+  { 
+    text: 'Permisos y Roles', 
+    icon: <Security />, 
+    path: '/usuarios/permisos',
+    permissions: ['usuarios.asignar_roles', 'usuarios.gestionar_usuarios']
+  },
+  
+  // Gestión de Asignaturas - Administradores y Coordinadores
+  { 
+    text: 'Gestión de Asignaturas', 
+    icon: <LibraryBooks />, 
+    path: '/academicos/asignaturas-gestion',
+    permissions: ['academicos.crear_asignatura', 'academicos.editar_asignatura']
+  },
+  
+  // Mis Asignaturas/Cursos - Todos
+  { 
+    text: 'Mis Asignaturas', 
+    icon: <School />, 
+    path: '/cursos',
+    alwaysShow: true
+  },
+  
+  // Tareas - Todos
+  { 
+    text: 'Tareas', 
+    icon: <Assignment />, 
+    path: '/tareas',
+    alwaysShow: true
+  },
+  
+  // Nueva Tarea - Docentes con permiso
+  { 
+    text: 'Nueva Tarea', 
+    icon: <AddTask />, 
+    path: '/academicos/nueva-tarea',
+    permissions: ['academicos.crear_tarea']
+  },
+  
+  // Entregas - Todos
+  { 
+    text: 'Entregas', 
+    icon: <AssignmentTurnedIn />, 
+    path: '/entregas',
+    alwaysShow: true
+  },
+  
+  // Calificaciones - Todos
+  { 
+    text: 'Calificaciones', 
+    icon: <Grade />, 
+    path: '/calificaciones',
+    permissions: ['academicos.ver_calificaciones', 'academicos.crear_calificacion']
+  },
+  
+  // Mi Progreso - Todos los autenticados
+  { 
+    text: 'Mi Progreso', 
+    icon: <TrendingUp />, 
+    path: '/progreso',
+    alwaysShow: true
+  },
+  
+  // Notificaciones - Docentes y Administradores con permiso gestionar_periodos
+  { 
+    text: 'Notificaciones', 
+    icon: <Notifications />, 
+    path: '/academicos/notificaciones',
+    permissions: ['academicos.gestionar_periodos']
+  },
+  
+  // Reportes Mensuales - Usuarios con permiso recibir_notificacion_estado_mensual
+  { 
+    text: 'Reportes Mensuales', 
+    icon: <Assessment />, 
+    path: '/academicos/reportes-mensuales',
+    permissions: ['usuarios.recibir_notificacion_estado_mensual']
+  },
+  
+  // Reportes - Ver estadísticas
+  { 
+    text: 'Reportes', 
+    icon: <Assessment />, 
+    path: '/reportes',
+    permissions: ['academicos.ver_estadisticas']
+  },
 ];
 
 export const Layout = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-  const { user, logout, role, isAdmin, isDocente, isEstudiante } = useAuth();
+  const { user, logout, role, permissions } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Determinar qué menú mostrar según el rol
-  const getMenuItems = () => {
-    if (isAdmin) return adminMenuItems;
-    if (isDocente) return docenteMenuItems;
-    if (isEstudiante) return estudianteMenuItems;
-    return [];
+  // Verificar si un item debe mostrarse
+  const shouldShowItem = (item) => {
+    // Staff y superuser ven todo
+    if (user?.is_staff || user?.is_superuser) return true;
+    
+    // Items marcados como alwaysShow
+    if (item.alwaysShow) return true;
+    
+    // Items con permisos específicos
+    if (item.permissions) {
+      return permissions.hasAnyPermission(item.permissions);
+    }
+    
+    return false;
   };
 
-  const menuItems = getMenuItems();
+  const visibleMenuItems = menuItems.filter(shouldShowItem);
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -93,7 +197,7 @@ export const Layout = ({ children }) => {
       </Box>
       
       <List sx={{ px: 2, py: 1 }}>
-        {menuItems.map((item) => (
+        {visibleMenuItems.map((item) => (
           <ListItemButton
             key={item.text}
             onClick={() => navigate(item.path)}

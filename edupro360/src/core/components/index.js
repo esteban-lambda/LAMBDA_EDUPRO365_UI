@@ -2,6 +2,8 @@ export { Layout } from './Layout';
 export { default as LoadingSpinner } from './LoadingSpinner';
 export { ProtectedRoute } from './ProtectedRoute';
 export { RoleBasedRoute } from './RoleBasedRoute';
+export { RoleGate, useRoleGate } from './RoleGate';
+export { PermissionGate, usePermissionGate } from './PermissionGate';
 export { Can, DisabledIfNot, RoleBadge } from './PermissionComponents';
 export { default as ActionButton } from './ActionButton';
 export { default as ModalForm } from './ModalForm';

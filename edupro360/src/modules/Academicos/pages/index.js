@@ -6,3 +6,8 @@ export { GradesPage } from './GradesPage';
 export { SubmissionsPage } from './SubmissionsPage';
 export { ProgressPage } from './ProgressPage';
 export { ReportsPage } from './ReportsPage';
+export { SubjectsManagementPage } from './SubjectsManagementPage';
+export { StudentGradesPage } from './StudentGradesPage';
+export { NotificationsManagementPage } from './NotificationsManagementPage';
+export { MonthlyReportPage } from './MonthlyReportPage';
+export { CreateTaskPage } from './CreateTaskPage';

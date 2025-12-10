@@ -1,10 +1,13 @@
-import { Container, Grid, Typography, Box, CircularProgress } from '@mui/material';
+import { Container, Grid, Typography, Box, CircularProgress, Alert } from '@mui/material';
 import { BarChart, TrendingUp, School } from '@mui/icons-material';
 import { Layout } from '../../../core';
+import { PermissionGate } from '../../../core/components/PermissionGate';
 import { GradeCard } from '../components/GradeCard';
 import { useGrades } from '../hooks/useGrades';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
 
 export const GradesPage = () => {
+  const { can } = useAuth();
   const { data: grades, isLoading, error } = useGrades();
 
   // Asignar colores dinámicamente
@@ -23,6 +26,17 @@ export const GradesPage = () => {
     : 0;
 
   const aprobadas = calificaciones.filter((c) => ((c.nota || c.calificacion || 0) / (c.notaMaxima || c.nota_maxima || 100)) * 100 >= 60).length;
+
+  // Mensajes según permisos
+  const getRoleMessage = () => {
+    if (can.hasPermission('academicos.ver_todas_calificaciones')) {
+      return 'Vista completa de todas las calificaciones del sistema';
+    }
+    if (can.hasPermission('academicos.calificar')) {
+      return 'Gestiona las calificaciones de tus estudiantes';
+    }
+    return 'Aquí puedes revisar tus calificaciones en cada asignatura';
+  };
 
   return (
     <Layout>
@@ -95,21 +109,36 @@ export const GradesPage = () => {
                 mb: 2,
               }}
             >
-              Mis Calificaciones
+              {can.hasPermission('academicos.ver_todas_calificaciones') 
+                ? 'Todas las Calificaciones' 
+                : can.hasPermission('academicos.calificar') 
+                ? 'Gestión de Calificaciones' 
+                : 'Mis Calificaciones'}
             </Typography>
 
             <Typography
               variant="h6"
               sx={{
-                color: 'rgba(255, 255, 255, 0.7)',
-                maxWidth: 600,
-                mx: 'auto',
-                lineHeight: 1.6,
+                color: '#94a3b8',
                 fontWeight: 400,
+                mb: 4,
+                lineHeight: 1.6,
               }}
             >
-              Revisa tu progreso académico y rendimiento en cada materia
+              {getRoleMessage()}
             </Typography>
+
+            {/* Alertas informativas según permisos */}
+            <PermissionGate requiredPermissions="academicos.calificar">
+              <Alert severity="info" sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}>
+                Puedes calificar las entregas de los estudiantes en tus asignaturas
+              </Alert>
+            </PermissionGate>
+            <PermissionGate requiredPermissions="academicos.ver_todas_calificaciones">
+              <Alert severity="warning" sx={{ mb: 3, maxWidth: 600, mx: 'auto' }}>
+                Vista administrativa: Puedes ver y gestionar todas las calificaciones
+              </Alert>
+            </PermissionGate>
 
             {/* Stats Cards */}
             <Grid container spacing={3} sx={{ mt: 4 }}>

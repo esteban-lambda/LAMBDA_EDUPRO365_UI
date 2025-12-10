@@ -7,14 +7,10 @@ function App() {
   return (
     <AuthProvider>
       <Routes>
-        {/* Cada módulo maneja sus propias rutas */}
         {UsuariosRoutes()}
         {AcademicosRoutes()}
         
-        {/* Ruta por defecto */}
         <Route path="/" element={<Navigate to="/login" replace />} />
-        
-        {/* Ruta 404 */}
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </AuthProvider>

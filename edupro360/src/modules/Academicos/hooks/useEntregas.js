@@ -1,12 +1,21 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { entregasService } from '../services/entregasService';
+import { useAuth } from '../../Usuarios/hooks/useAuth';
 import { toast } from 'react-hot-toast';
 
-// Query para obtener todas las entregas
+// Query para obtener todas las entregas (solo admins)
 export const useEntregas = (params = {}) => {
+  const { isAdmin } = useAuth();
+
   return useQuery({
-    queryKey: ['entregas', params],
-    queryFn: () => entregasService.getAll(params),
+    queryKey: ['entregas', params, isAdmin],
+    queryFn: () => {
+      // Solo admins pueden ver todas las entregas
+      if (!isAdmin) {
+        return entregasService.getMisEntregas(params);
+      }
+      return entregasService.getAll(params);
+    },
     staleTime: 2 * 60 * 1000, // 2 minutos
   });
 };

@@ -5,7 +5,8 @@ export const authService = {
     // Transformar campos para que coincidan con el backend
     const { data } = await api.post('/auth/login/', {
       correo: credentials.email,
-      contrasena: credentials.password
+      contrasena: credentials.password,
+      captchaToken: credentials.captchaToken // Agregar token de reCAPTCHA
     });
     return data;
   },
