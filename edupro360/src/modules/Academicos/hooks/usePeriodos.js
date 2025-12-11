@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { periodosService } from '../services/periodosService';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 
 // Query para obtener todos los períodos
 export const usePeriodos = (params = {}) => {

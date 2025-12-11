@@ -24,7 +24,7 @@ import {
 } from '@mui/icons-material';
 import { Layout, RoleGate } from '../../../core';
 import { useMisEntregas, useEntregasPendientes } from '../hooks';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 import { ROLES } from '../../../core/constants/roles';
 import { MySubmissionsTab } from '../components/Submissions/MySubmissionsTab';
 import { PendingGradingTab } from '../components/Submissions/PendingGradingTab';
@@ -37,7 +37,7 @@ const TabPanel = ({ children, value, index }) => (
 
 export const SubmissionsPage = () => {
   const navigate = useNavigate();
-  const { user, isAdmin, isDocente, isEstudiante, permissions } = useAuth();
+  const { isDocente } = useAuth();
   const [currentTab, setCurrentTab] = useState(0);
 
   const { data: misEntregas, isLoading: loadingMisEntregas } = useMisEntregas();
@@ -46,9 +46,6 @@ export const SubmissionsPage = () => {
   // Extraer arrays de respuestas (pueden ser paginadas o directas)
   const misEntregasArray = Array.isArray(misEntregas) ? misEntregas : (misEntregas?.results || []);
   const pendientesArray = Array.isArray(pendientes) ? pendientes : (pendientes?.results || []);
-
-  // Verificar si puede calificar
-  const canGrade = permissions.canGrade();
 
   const handleTabChange = (event, newValue) => {
     setCurrentTab(newValue);

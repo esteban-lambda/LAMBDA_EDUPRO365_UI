@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 import { authService } from '../services/authService';
 import { useAuth } from './useAuth';
 
@@ -12,11 +12,11 @@ export const useLogin = () => {
     mutationFn: authService.login,
     onSuccess: (data) => {
       setAuth(data);
-      toast.success('¡Bienvenido!');
+      toast.success('¡Bienvenido! Has iniciado sesión correctamente', 'Inicio de sesión exitoso');
       navigate('/dashboard');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al iniciar sesión');
+      toast.error(error.response?.data?.message || 'Credenciales inválidas', 'Error al iniciar sesión');
     },
   });
 

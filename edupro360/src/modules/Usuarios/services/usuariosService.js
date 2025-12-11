@@ -1,6 +1,6 @@
 import { api } from '@/core/services/api';
 
-const BASE_URL = '/usuarios/usuarios';
+const BASE_URL = '/usuarios';
 
 export const usuariosService = {
   // Obtener todos los usuarios
@@ -71,7 +71,7 @@ export const usuariosService = {
 
   // Obtener mi perfil
   miPerfil: async () => {
-    const response = await api.get(`${BASE_URL}/mi_perfil/`);
+    const response = await api.get(`${BASE_URL}/me/`);
     return response.data;
   },
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -38,13 +38,7 @@ export const CreateTaskModal = ({ open, onClose, asignaturaId, onSuccess }) => {
     });
     const [errors, setErrors] = useState({});
 
-    useEffect(() => {
-        if (open && asignaturaId) {
-            loadPesoDisponible();
-        }
-    }, [open, asignaturaId]);
-
-    const loadPesoDisponible = async () => {
+    const loadPesoDisponible = useCallback(async () => {
         try {
             const validacion = await tareasService.validarPesos(asignaturaId);
             const pesoUsado = validacion.peso_total || 0;
@@ -53,7 +47,13 @@ export const CreateTaskModal = ({ open, onClose, asignaturaId, onSuccess }) => {
             console.error('Error cargando peso disponible:', error);
             setPesoDisponible(100);
         }
-    };
+    }, [asignaturaId]);
+
+    useEffect(() => {
+        if (open && asignaturaId) {
+            loadPesoDisponible();
+        }
+    }, [open, asignaturaId, loadPesoDisponible]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;

@@ -6,14 +6,14 @@
 /**
  * Verifica si el usuario tiene un permiso específico
  * @param {Object} user - Usuario autenticado con permisos
- * @param {string} permission - Código del permiso (ej: 'academicos.crear_asignatura')
+ * @param {string} permission - Código del permiso (ej: '?.crear_asignatura')
  * @returns {boolean}
  */
 export const hasPermission = (user, permission) => {
   if (!user) return false;
   
-  // Superusuarios y staff tienen todos los permisos
-  if (user.is_superuser || user.is_staff) return true;
+  // Superusuarios y staff tienen todos los permisos (soportar español e inglés)
+  if (user.is_superuser || user.is_staff || user.es_superusuario || user.es_staff) return true;
   
   // Verificar en el array de permisos del usuario
   const userPermissions = user.permissions || user.permisos || [];
@@ -29,7 +29,7 @@ export const hasPermission = (user, permission) => {
  */
 export const hasAnyPermission = (user, permissions) => {
   if (!user) return false;
-  if (user.is_superuser || user.is_staff) return true;
+  if (user.is_superuser || user.is_staff || user.es_superusuario || user.es_staff) return true;
   
   return permissions.some(permission => hasPermission(user, permission));
 };
@@ -42,7 +42,7 @@ export const hasAnyPermission = (user, permissions) => {
  */
 export const hasAllPermissions = (user, permissions) => {
   if (!user) return false;
-  if (user.is_superuser || user.is_staff) return true;
+  if (user.is_superuser || user.is_staff || user.es_superusuario || user.es_staff) return true;
   
   return permissions.every(permission => hasPermission(user, permission));
 };

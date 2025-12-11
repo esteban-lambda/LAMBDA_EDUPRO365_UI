@@ -3,7 +3,7 @@ import { api } from '../../../core';
 export const permisosService = {
   // Listar todos los permisos disponibles
   getAll: async (params = {}) => {
-    const { data } = await api.get('/usuarios/permisos/', { params });
+    const { data } = await api.get('/permisos/', { params });
     return data;
   },
 
@@ -31,7 +31,7 @@ export const permisosService = {
 
   // Listar todos los roles disponibles
   getRoles: async () => {
-    const { data } = await api.get('/usuarios/roles/');
+    const { data } = await api.get('/roles/');
     return data;
   },
 

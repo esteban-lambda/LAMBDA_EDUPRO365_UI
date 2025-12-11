@@ -4,7 +4,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { CalendarMonth, MoreVert, TrendingUp, CheckCircle, ErrorOutline, Edit, Delete, Visibility, Assignment } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 
 export const TaskCard = ({ tarea }) => {
     const navigate = useNavigate();

@@ -4,7 +4,6 @@ import { ProtectedRoute, RoleBasedRoute, LoadingSpinner, ROLES } from '../../cor
 
 // Lazy loading de páginas
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage').then(m => ({ default: m.ChangePasswordPage })));
@@ -23,7 +22,6 @@ export const UsuariosRoutes = () => {
     <>
       {/* Rutas públicas */}
       <Route path="/login" element={<SuspenseWrapper><LoginPage /></SuspenseWrapper>} />
-      <Route path="/register" element={<SuspenseWrapper><RegisterPage /></SuspenseWrapper>} />
       <Route path="/forgot-password" element={<SuspenseWrapper><ForgotPasswordPage /></SuspenseWrapper>} />
       <Route path="/reset-password" element={<SuspenseWrapper><ResetPasswordPage /></SuspenseWrapper>} />
       
@@ -31,9 +29,9 @@ export const UsuariosRoutes = () => {
       <Route
         path="/usuarios"
         element={
-          <RoleBasedRoute allowedRoles={[ROLES.ADMINISTRADOR, ROLES.ADMIN]}>
+          <ProtectedRoute>
             <SuspenseWrapper><UsersManagementPage /></SuspenseWrapper>
-          </RoleBasedRoute>
+          </ProtectedRoute>
         }
       />
       

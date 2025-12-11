@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { tareasService } from '../services/tareasService';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 import { useAuth } from '../../Usuarios/hooks/useAuth';
 
 export const useTasks = (params = {}) => {
@@ -36,10 +36,10 @@ export const useCreateTask = () => {
     mutationFn: tareasService.createTarea,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tareas'] });
-      toast.success('Tarea creada exitosamente');
+      toast.success('La tarea ha sido creada correctamente', 'Tarea creada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al crear la tarea');
+      toast.error(error.response?.data?.message || 'No se pudo crear la tarea', 'Error');
     },
   });
 };
@@ -55,10 +55,10 @@ export const useUpdateTask = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['tareas'] });
       queryClient.invalidateQueries({ queryKey: ['tarea', variables.id] });
-      toast.success('Tarea actualizada exitosamente');
+      toast.success('Los cambios se guardaron correctamente', 'Tarea actualizada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar la tarea');
+      toast.error(error.response?.data?.message || 'No se pudo actualizar la tarea', 'Error');
     },
   });
 };
@@ -73,10 +73,10 @@ export const useDeleteTask = () => {
     mutationFn: tareasService.deleteTarea,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tareas'] });
-      toast.success('Tarea eliminada exitosamente');
+      toast.success('La tarea ha sido eliminada correctamente', 'Tarea eliminada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar la tarea');
+      toast.error(error.response?.data?.message || 'No se pudo eliminar la tarea', 'Error');
     },
   });
 };
@@ -91,10 +91,10 @@ export const usePublishTask = () => {
     mutationFn: tareasService.publicarTarea,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tareas'] });
-      toast.success('Tarea publicada exitosamente');
+      toast.success('La tarea ha sido publicada y está visible para los estudiantes', 'Tarea publicada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al publicar la tarea');
+      toast.error(error.response?.data?.message || 'No se pudo publicar la tarea', 'Error');
     },
   });
 };
@@ -109,10 +109,10 @@ export const useCloseTask = () => {
     mutationFn: tareasService.cerrarTarea,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tareas'] });
-      toast.success('Tarea cerrada exitosamente');
+      toast.success('La tarea ha sido cerrada, ya no se aceptan entregas', 'Tarea cerrada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al cerrar la tarea');
+      toast.error(error.response?.data?.message || 'No se pudo cerrar la tarea', 'Error');
     },
   });
 };
@@ -127,10 +127,10 @@ export const useEntregarTarea = () => {
     mutationFn: ({ tareaId, entregaData }) => tareasService.entregarTarea(tareaId, entregaData),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['tarea', variables.tareaId] });
-      toast.success('Tarea entregada exitosamente');
+      toast.success('Tu tarea ha sido entregada correctamente', 'Tarea entregada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al entregar la tarea');
+      toast.error(error.response?.data?.message || 'No se pudo entregar la tarea', 'Error');
     },
   });
 };

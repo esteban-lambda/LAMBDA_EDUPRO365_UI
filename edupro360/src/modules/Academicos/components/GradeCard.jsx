@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography, Box, CircularProgress, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { TrendingUp, TrendingDown, Remove, MoreVert, Edit, Visibility } from '@mui/icons-material';
 import { useState } from 'react';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 import { useNavigate } from 'react-router-dom';
 
 export const GradeCard = ({ calificacion }) => {

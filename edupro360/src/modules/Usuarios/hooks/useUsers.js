@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usuariosService } from '../services/usuariosService';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 
 // Query para obtener todos los usuarios
 export const useUsers = (params = {}) => {
@@ -48,10 +48,10 @@ export const useCreateUser = () => {
     mutationFn: usuariosService.create,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
-      toast.success('Usuario creado exitosamente');
+      toast.success('El usuario ha sido creado correctamente', 'Usuario creado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al crear usuario');
+      toast.error(error.response?.data?.message || 'No se pudo crear el usuario', 'Error');
     },
   });
 };
@@ -65,10 +65,10 @@ export const useUpdateUser = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
       queryClient.invalidateQueries({ queryKey: ['usuario', variables.id] });
-      toast.success('Usuario actualizado exitosamente');
+      toast.success('Los cambios se guardaron correctamente', 'Usuario actualizado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar usuario');
+      toast.error(error.response?.data?.message || 'No se pudo actualizar el usuario', 'Error');
     },
   });
 };
@@ -81,10 +81,10 @@ export const useDeleteUser = () => {
     mutationFn: usuariosService.delete,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
-      toast.success('Usuario eliminado exitosamente');
+      toast.success('El usuario ha sido eliminado del sistema', 'Usuario eliminado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar usuario');
+      toast.error(error.response?.data?.message || 'No se pudo eliminar el usuario', 'Error');
     },
   });
 };
@@ -94,10 +94,10 @@ export const useChangePassword = () => {
   return useMutation({
     mutationFn: ({ id, data }) => usuariosService.changePassword(id, data),
     onSuccess: () => {
-      toast.success('Contraseña cambiada exitosamente');
+      toast.success('La contraseña se cambió correctamente', 'Contraseña actualizada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar contraseña');
+      toast.error(error.response?.data?.message || 'No se pudo cambiar la contraseña', 'Error');
     },
   });
 };
@@ -111,10 +111,10 @@ export const useActivarUser = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
       queryClient.invalidateQueries({ queryKey: ['usuario', id] });
-      toast.success('Usuario activado exitosamente');
+      toast.success('El usuario ha sido activado correctamente', 'Usuario activado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al activar usuario');
+      toast.error(error.response?.data?.message || 'No se pudo activar el usuario', 'Error');
     },
   });
 };
@@ -128,10 +128,10 @@ export const useDesactivarUser = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
       queryClient.invalidateQueries({ queryKey: ['usuario', id] });
-      toast.success('Usuario desactivado exitosamente');
+      toast.success('El usuario ha sido desactivado correctamente', 'Usuario desactivado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al desactivar usuario');
+      toast.error(error.response?.data?.message || 'No se pudo desactivar el usuario', 'Error');
     },
   });
 };
@@ -145,10 +145,10 @@ export const useAsignarRol = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
       queryClient.invalidateQueries({ queryKey: ['usuario', variables.id] });
-      toast.success('Rol asignado exitosamente');
+      toast.success('El rol ha sido asignado correctamente', 'Rol actualizado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al asignar rol');
+      toast.error(error.response?.data?.message || 'No se pudo asignar el rol', 'Error');
     },
   });
 };
@@ -161,10 +161,10 @@ export const useUpdatePerfil = () => {
     mutationFn: usuariosService.actualizarPerfil,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['mi-perfil'] });
-      toast.success('Perfil actualizado exitosamente');
+      toast.success('Tu perfil se actualizó correctamente', 'Perfil actualizado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar perfil');
+      toast.error(error.response?.data?.message || 'No se pudo actualizar el perfil', 'Error');
     },
   });
 };

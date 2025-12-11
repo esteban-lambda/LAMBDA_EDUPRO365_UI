@@ -325,19 +325,8 @@ export const LoginForm = () => {
                             {isLoading ? 'Cargando...' : 'Iniciar Sesión'}
                         </Button>
 
-                        <Typography variant="body2" sx={{ mt: 3, textAlign: 'center', color: '#718096' }}>
-                            ¿No tienes cuenta?{' '}
-                            <Link 
-                                href="/register" 
-                                sx={{ 
-                                    color: '#4169FF', 
-                                    fontWeight: 600,
-                                    textDecoration: 'none',
-                                    '&:hover': { textDecoration: 'underline' }
-                                }}
-                            >
-                                Regístrate
-                            </Link>
+                        <Typography variant="body2" sx={{ mt: 3, textAlign: 'center', color: '#718096', fontSize: '13px' }}>
+                            Para crear nuevos usuarios, contacta al administrador del sistema.
                         </Typography>
                     </Box>
                 </Box>

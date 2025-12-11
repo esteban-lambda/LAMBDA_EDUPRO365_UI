@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { asignaturasService } from '../services/asignaturasService';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 
 // Query para obtener todas las asignaturas
 export const useAsignaturas = (params = {}) => {
@@ -39,10 +39,10 @@ export const useCreateAsignatura = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
-      toast.success('Asignatura creada exitosamente');
+      toast.success('La asignatura ha sido creada correctamente', 'Asignatura creada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al crear asignatura');
+      toast.error(error.response?.data?.message || 'No se pudo crear la asignatura', 'Error');
     },
   });
 };
@@ -57,10 +57,10 @@ export const useUpdateAsignatura = () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['asignatura', variables.id] });
-      toast.success('Asignatura actualizada exitosamente');
+      toast.success('Los cambios se guardaron correctamente', 'Asignatura actualizada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar asignatura');
+      toast.error(error.response?.data?.message || 'No se pudo actualizar la asignatura', 'Error');
     },
   });
 };
@@ -75,10 +75,10 @@ export const useAsignarDocente = () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['asignatura', variables.id] });
-      toast.success('Docente asignado exitosamente');
+      toast.success('El docente ha sido asignado correctamente', 'Docente asignado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al asignar docente');
+      toast.error(error.response?.data?.message || 'No se pudo asignar el docente', 'Error');
     },
   });
 };
@@ -93,10 +93,10 @@ export const useActivarAsignatura = () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['asignatura', id] });
-      toast.success('Asignatura activada exitosamente');
+      toast.success('La asignatura ha sido activada correctamente', 'Asignatura activada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al activar asignatura');
+      toast.error(error.response?.data?.message || 'No se pudo activar la asignatura', 'Error');
     },
   });
 };
@@ -111,10 +111,10 @@ export const useDesactivarAsignatura = () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['asignatura', id] });
-      toast.success('Asignatura desactivada exitosamente');
+      toast.success('La asignatura ha sido desactivada correctamente', 'Asignatura desactivada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al desactivar asignatura');
+      toast.error(error.response?.data?.message || 'No se pudo desactivar la asignatura', 'Error');
     },
   });
 };
@@ -129,10 +129,10 @@ export const useCambiarEstadoAsignatura = () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['asignatura', variables.id] });
-      toast.success('Estado actualizado exitosamente');
+      toast.success('El estado se cambió correctamente', 'Estado actualizado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al cambiar estado');
+      toast.error(error.response?.data?.message || 'No se pudo cambiar el estado', 'Error');
     },
   });
 };
@@ -146,10 +146,10 @@ export const useDeleteAsignatura = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['asignaturas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-asignaturas'] });
-      toast.success('Asignatura eliminada exitosamente');
+      toast.success('La asignatura ha sido eliminada correctamente', 'Asignatura eliminada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al eliminar asignatura');
+      toast.error(error.response?.data?.message || 'No se pudo eliminar la asignatura', 'Error');
     },
   });
 };

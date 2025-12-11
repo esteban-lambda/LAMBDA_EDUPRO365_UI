@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Box,
     Container,
@@ -44,9 +44,9 @@ export const StudentGradesPage = () => {
 
     useEffect(() => {
         loadData();
-    }, []);
+    }, [loadData]);
 
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setIsLoading(true);
         try {
             const [progresoResponse, asignaturasResponse] = await Promise.all([
@@ -62,7 +62,7 @@ export const StudentGradesPage = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [enqueueSnackbar]);
 
     const handleExpandAsignatura = async (notaAcumuladaId) => {
         if (expandedAsignatura === notaAcumuladaId) {

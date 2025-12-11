@@ -4,7 +4,7 @@ import { Layout } from '../../../core';
 import { PermissionGate } from '../../../core/components/PermissionGate';
 import { GradeCard } from '../components/GradeCard';
 import { useGrades } from '../hooks/useGrades';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 
 export const GradesPage = () => {
   const { can } = useAuth();

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Box,
     Container,
@@ -20,7 +20,8 @@ import {
     DialogContent,
     DialogActions,
     MenuItem,
-    Grid
+    Grid,
+    Pagination
 } from '@mui/material';
 import {
     Add,
@@ -33,6 +34,7 @@ import {
     Cancel
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
+import { Layout } from '../../../core';
 import { asignaturasService } from '../services/asignaturasService';
 import { periodosService } from '../services/periodosService';
 
@@ -44,6 +46,8 @@ export const SubjectsManagementPage = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [openDialog, setOpenDialog] = useState(false);
     const [editingAsignatura, setEditingAsignatura] = useState(null);
+    const [page, setPage] = useState(1);
+    const rowsPerPage = 5;
     const [formData, setFormData] = useState({
         nombre: '',
         codigo: '',
@@ -70,11 +74,7 @@ export const SubjectsManagementPage = () => {
         suspendida: 'Suspendida'
     };
 
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setIsLoading(true);
         try {
             const [asignaturasData, periodosData] = await Promise.all([
@@ -89,7 +89,11 @@ export const SubjectsManagementPage = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [enqueueSnackbar]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
     const handleOpenDialog = (asignatura = null) => {
         if (asignatura) {
@@ -205,8 +209,24 @@ export const SubjectsManagementPage = () => {
         a.codigo.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    // Calcular paginación
+    const totalPages = Math.ceil(filteredAsignaturas.length / rowsPerPage);
+    const startIndex = (page - 1) * rowsPerPage;
+    const endIndex = startIndex + rowsPerPage;
+    const paginatedAsignaturas = filteredAsignaturas.slice(startIndex, endIndex);
+
+    // Reset page cuando cambia la búsqueda
+    useEffect(() => {
+        setPage(1);
+    }, [searchTerm]);
+
+    const handlePageChange = (event, value) => {
+        setPage(value);
+    };
+
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Layout>
+            <Container maxWidth="xl" sx={{ py: 4 }}>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="h4" sx={{ fontWeight: 700 }}>
                     Gestión de Asignaturas
@@ -261,7 +281,16 @@ export const SubjectsManagementPage = () => {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {filteredAsignaturas.map((asignatura) => (
+                        {paginatedAsignaturas.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={7} align="center">
+                                    <Typography color="text.secondary">
+                                        No se encontraron asignaturas
+                                    </Typography>
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            paginatedAsignaturas.map((asignatura) => (
                             <TableRow key={asignatura.id} hover>
                                 <TableCell>{asignatura.codigo}</TableCell>
                                 <TableCell>{asignatura.nombre}</TableCell>
@@ -314,10 +343,26 @@ export const SubjectsManagementPage = () => {
                                     </IconButton>
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        ))
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
+            
+            {/* Paginación */}
+            {totalPages > 1 && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                    <Pagination
+                        count={totalPages}
+                        page={page}
+                        onChange={handlePageChange}
+                        color="primary"
+                        shape="rounded"
+                        showFirstButton
+                        showLastButton
+                    />
+                </Box>
+            )}
 
             {/* Dialog para crear/editar asignatura */}
             <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="md" fullWidth>
@@ -444,5 +489,6 @@ export const SubjectsManagementPage = () => {
                 </DialogActions>
             </Dialog>
         </Container>
+        </Layout>
     );
 };

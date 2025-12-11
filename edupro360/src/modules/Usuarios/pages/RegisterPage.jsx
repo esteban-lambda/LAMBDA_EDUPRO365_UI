@@ -134,7 +134,7 @@ export const RegisterPage = () => {
             }
 
             // Preparar datos sin confirmPassword
-            const { confirmPassword, ...registerData } = formData;
+            const { confirmPassword: _confirmPassword, ...registerData } = formData;
             
             await authService.register({
                 ...registerData,

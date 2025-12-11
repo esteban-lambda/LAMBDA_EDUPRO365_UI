@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { entregasService } from '../services/entregasService';
 import { useAuth } from '../../Usuarios/hooks/useAuth';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 
 // Query para obtener todas las entregas (solo admins)
 export const useEntregas = (params = {}) => {
@@ -68,10 +68,10 @@ export const useCreateEntrega = () => {
       queryClient.invalidateQueries({ queryKey: ['entregas'] });
       queryClient.invalidateQueries({ queryKey: ['mis-entregas'] });
       queryClient.invalidateQueries({ queryKey: ['entregas-tarea', data.tarea] });
-      toast.success('Entrega subida exitosamente');
+      toast.success('Tu entrega ha sido enviada correctamente', 'Entrega enviada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al subir entrega');
+      toast.error(error.response?.data?.message || 'No se pudo enviar la entrega', 'Error');
     },
   });
 };
@@ -87,10 +87,10 @@ export const useUpdateEntrega = () => {
       queryClient.invalidateQueries({ queryKey: ['mis-entregas'] });
       queryClient.invalidateQueries({ queryKey: ['entrega', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['entregas-tarea', data.tarea] });
-      toast.success('Entrega actualizada exitosamente');
+      toast.success('Los cambios se guardaron correctamente', 'Entrega actualizada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar entrega');
+      toast.error(error.response?.data?.message || 'No se pudo actualizar la entrega', 'Error');
     },
   });
 };
@@ -107,10 +107,10 @@ export const useCalificarEntrega = () => {
       queryClient.invalidateQueries({ queryKey: ['entregas-pendientes'] });
       queryClient.invalidateQueries({ queryKey: ['entrega', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['calificaciones'] });
-      toast.success('Entrega calificada exitosamente');
+      toast.success('La calificación ha sido registrada correctamente', 'Entrega calificada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al calificar entrega');
+      toast.error(error.response?.data?.message || 'No se pudo calificar la entrega', 'Error');
     },
   });
 };
@@ -125,10 +125,10 @@ export const useAprobarEntrega = () => {
       queryClient.invalidateQueries({ queryKey: ['entregas'] });
       queryClient.invalidateQueries({ queryKey: ['entregas-pendientes'] });
       queryClient.invalidateQueries({ queryKey: ['entrega', id] });
-      toast.success('Entrega aprobada exitosamente');
+      toast.success('La entrega ha sido aprobada correctamente', 'Entrega aprobada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al aprobar entrega');
+      toast.error(error.response?.data?.message || 'No se pudo aprobar la entrega', 'Error');
     },
   });
 };
@@ -143,10 +143,10 @@ export const useDevolverEntrega = () => {
       queryClient.invalidateQueries({ queryKey: ['entregas'] });
       queryClient.invalidateQueries({ queryKey: ['entregas-pendientes'] });
       queryClient.invalidateQueries({ queryKey: ['entrega', variables.id] });
-      toast.success('Entrega devuelta para corrección');
+      toast.success('La entrega ha sido devuelta para su corrección', 'Entrega devuelta');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al devolver entrega');
+      toast.error(error.response?.data?.message || 'No se pudo devolver la entrega', 'Error');
     },
   });
 };
@@ -161,10 +161,10 @@ export const useRechazarEntrega = () => {
       queryClient.invalidateQueries({ queryKey: ['entregas'] });
       queryClient.invalidateQueries({ queryKey: ['entregas-pendientes'] });
       queryClient.invalidateQueries({ queryKey: ['entrega', variables.id] });
-      toast.success('Entrega rechazada');
+      toast.success('La entrega ha sido rechazada', 'Entrega rechazada');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al rechazar entrega');
+      toast.error(error.response?.data?.message || 'No se pudo rechazar la entrega', 'Error');
     },
   });
 };

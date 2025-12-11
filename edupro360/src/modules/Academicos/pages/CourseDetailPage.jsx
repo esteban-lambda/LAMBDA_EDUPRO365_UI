@@ -26,7 +26,7 @@ import {
 } from '@mui/icons-material';
 import { useAsignatura } from '../hooks';
 import { Layout, RoleGate } from '../../../core';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 import { ROLES } from '../../../core/constants/roles';
 import { InfoTab } from '../components/CourseDetail/InfoTab';
 import { TasksTab } from '../components/CourseDetail/TasksTab';

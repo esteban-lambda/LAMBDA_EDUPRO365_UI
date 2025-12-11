@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { reportesService } from '../services/reportesService';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 
 // Query para obtener todos los reportes
 export const useReportes = (params = {}) => {

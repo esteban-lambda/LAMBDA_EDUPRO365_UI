@@ -32,19 +32,60 @@ export const getRoleDisplayName = (role) => {
 export const getUserRole = (user) => {
   if (!user) return null;
   
-  // El JWT puede contener el rol en diferentes campos
-  const role = user.rol || user.role || user.groups?.[0] || user.grupo;
+  // Si es superuser, retornar administrador directamente (español e inglés)
+  if (user.is_superuser || user.isSuperuser || user.es_superusuario) {
+    return ROLES.ADMINISTRADOR;
+  }
+  
+  let role = null;
+  
+  // Prioridad 1: Campo 'roles' del JWT (puede ser array de objetos o strings)
+  if (user.roles && Array.isArray(user.roles) && user.roles.length > 0) {
+    // Si es array de objetos, extraer el nombre del rol
+    role = typeof user.roles[0] === 'object' 
+      ? user.roles[0].nombre || user.roles[0].name || user.roles[0].rol
+      : user.roles[0];
+  }
+  // Prioridad 2: Campos simples
+  else if (user.rol || user.role || user.grupo) {
+    role = user.rol || user.role || user.grupo;
+  }
+  // Prioridad 3: Campo 'groups' (puede ser array de objetos o strings)
+  else if (Array.isArray(user.groups) && user.groups.length > 0) {
+    // Si es array de objetos con 'nombre' o 'name'
+    role = typeof user.groups[0] === 'object' 
+      ? user.groups[0].nombre || user.groups[0].name 
+      : user.groups[0];
+  }
+  // Prioridad 4: Si groups es un string
+  else if (user.groups) {
+    role = user.groups;
+  }
   
   if (!role) {
-    // Si es superuser, retornar administrador
-    if (user.is_superuser || user.isSuperuser) {
+    // Si es staff, retornar administrador (español e inglés)
+    if (user.is_staff || user.isStaff || user.es_staff) {
       return ROLES.ADMINISTRADOR;
     }
     // Por defecto, estudiante
     return ROLES.ESTUDIANTE;
   }
   
-  return role.toLowerCase();
+  // Normalizar el nombre del rol
+  const roleLower = role.toLowerCase();
+  
+  // Mapear variaciones de nombres
+  if (roleLower.includes('admin')) {
+    return ROLES.ADMINISTRADOR;
+  }
+  if (roleLower.includes('docente') || roleLower.includes('profesor')) {
+    return ROLES.DOCENTE;
+  }
+  if (roleLower.includes('estudiante')) {
+    return ROLES.ESTUDIANTE;
+  }
+  
+  return roleLower;
 };
 
 /**
@@ -71,8 +112,10 @@ export const isAdmin = (user) => {
     role === ROLES.ADMIN ||
     user.is_superuser ||
     user.isSuperuser ||
+    user.es_superusuario ||
     user.is_staff ||
-    user.isStaff
+    user.isStaff ||
+    user.es_staff
   );
 };
 

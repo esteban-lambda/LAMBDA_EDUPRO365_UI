@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Box,
     Container,
@@ -36,16 +36,15 @@ import {
     Error
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
+import { Layout } from '../../../core';
 import { notificacionesService } from '../services/notificacionesService';
 import { tareasService } from '../services/tareasService';
-import { asignaturasService } from '../services/asignaturasService';
 import dayjs from 'dayjs';
 
 export const NotificationsManagementPage = () => {
     const { enqueueSnackbar } = useSnackbar();
     const [recordatorios, setRecordatorios] = useState([]);
     const [tareas, setTareas] = useState([]);
-    const [asignaturas, setAsignaturas] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
     const [formData, setFormData] = useState({
@@ -59,22 +58,16 @@ export const NotificationsManagementPage = () => {
         errores: 0
     });
 
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setIsLoading(true);
         try {
-            const [recordatoriosData, tareasData, asignaturasData] = await Promise.all([
+            const [recordatoriosData, tareasData] = await Promise.all([
                 notificacionesService.getRecordatorios(),
-                tareasService.getTareas({ estado: 'publicada' }),
-                asignaturasService.getMisAsignaturas()
+                tareasService.getTareas({ estado: 'publicada' })
             ]);
 
             setRecordatorios(recordatoriosData.results || recordatoriosData);
             setTareas(tareasData.results || tareasData);
-            setAsignaturas(asignaturasData.results || asignaturasData);
 
             // Calcular estadísticas
             const recs = recordatoriosData.results || recordatoriosData;
@@ -89,7 +82,11 @@ export const NotificationsManagementPage = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [enqueueSnackbar]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
     const handleOpenDialog = () => {
         setFormData({ tarea: '', tipo_recordatorio: '3_dias' });
@@ -164,7 +161,8 @@ export const NotificationsManagementPage = () => {
     };
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Layout>
+            <Container maxWidth="xl" sx={{ py: 4 }}>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
@@ -401,5 +399,6 @@ export const NotificationsManagementPage = () => {
                 </DialogActions>
             </Dialog>
         </Container>
+        </Layout>
     );
 };

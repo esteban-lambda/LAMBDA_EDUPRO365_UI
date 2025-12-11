@@ -48,9 +48,9 @@ export const AcademicosRoutes = () => {
       <Route
         path="/cursos/gestion"
         element={
-          <RoleBasedRoute allowedRoles={[ROLES.ADMINISTRADOR, ROLES.ADMIN]}>
+          <ProtectedRoute>
             <SuspenseWrapper><CourseManagementPage /></SuspenseWrapper>
-          </RoleBasedRoute>
+          </ProtectedRoute>
         }
       />
       
@@ -110,9 +110,9 @@ export const AcademicosRoutes = () => {
       <Route
         path="/reportes"
         element={
-          <RoleBasedRoute allowedRoles={[ROLES.DOCENTE, ROLES.PROFESOR]}>
+          <ProtectedRoute>
             <SuspenseWrapper><ReportsPage /></SuspenseWrapper>
-          </RoleBasedRoute>
+          </ProtectedRoute>
         }
       />
       

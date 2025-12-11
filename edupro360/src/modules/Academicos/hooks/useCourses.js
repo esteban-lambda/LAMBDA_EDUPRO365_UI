@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cursosService } from '../services/cursosService';
 import { asignaturasService } from '../services/asignaturasService';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/core/components';
 import { useAuth } from '../../Usuarios';
 
 export const useCourses = (params = {}) => {
@@ -35,10 +35,10 @@ export const useCreateCourse = () => {
     mutationFn: cursosService.createCurso,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cursos'] });
-      toast.success('Curso creado exitosamente');
+      toast.success('El curso ha sido creado correctamente', 'Curso creado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al crear el curso');
+      toast.error(error.response?.data?.message || 'No se pudo crear el curso', 'Error');
     },
   });
 };
@@ -51,10 +51,10 @@ export const useUpdateCourse = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['cursos'] });
       queryClient.invalidateQueries({ queryKey: ['curso', variables.id] });
-      toast.success('Curso actualizado exitosamente');
+      toast.success('Los cambios se guardaron correctamente', 'Curso actualizado');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Error al actualizar el curso');
+      toast.error(error.response?.data?.message || 'No se pudo actualizar el curso', 'Error');
     },
   });
 };

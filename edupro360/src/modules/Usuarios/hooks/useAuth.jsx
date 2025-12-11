@@ -11,33 +11,66 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
+    const savedUser = localStorage.getItem('userData');
+    
     if (token) {
       try {
         const decoded = jwtDecode(token);
+        
         if (decoded.exp * 1000 > Date.now()) {
-          setUser(decoded);
+          // Si hay datos de usuario guardados, usarlos (incluyen roles completos)
+          if (savedUser) {
+            try {
+              const userData = JSON.parse(savedUser);
+              setUser(userData);
+            } catch {
+              // Si falla el parse, usar solo el token decodificado
+              setUser(decoded);
+            }
+          } else {
+            setUser(decoded);
+          }
         } else {
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
+          localStorage.removeItem('userData');
         }
       } catch (error) {
         console.error('Invalid token:', error);
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('userData');
       }
     }
     setLoading(false);
   }, []);
 
   const login = (data) => {
-    // El backend devuelve 'acceso' y 'refresco'
+    // El backend devuelve 'acceso', 'refresco' y 'usuario'
     localStorage.setItem('accessToken', data.acceso);
     localStorage.setItem('refreshToken', data.refresco);
     const decoded = jwtDecode(data.acceso);
-    setUser(decoded);
+    
+    // Combinar datos del JWT con datos del usuario del backend
+    const userWithRoles = {
+      ...decoded,
+      ...data.usuario, // Datos completos del usuario desde UsuarioSerializer
+      // Asegurar campos en inglés para compatibilidad
+      is_staff: data.usuario?.es_staff ?? decoded.is_staff,
+      is_superuser: data.usuario?.es_superusuario ?? decoded.is_superuser,
+      roles: data.usuario?.roles ?? decoded.roles, // Array de objetos con 'nombre'
+    };
+    
+    // Guardar datos completos del usuario en localStorage para persistencia
+    localStorage.setItem('userData', JSON.stringify(userWithRoles));
+    
+    setUser(userWithRoles);
   };
 
   const logout = () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
+    localStorage.removeItem('userData');
     setUser(null);
   };
 

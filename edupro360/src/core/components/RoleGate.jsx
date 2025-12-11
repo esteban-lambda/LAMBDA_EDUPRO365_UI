@@ -36,22 +36,3 @@ export const RoleGate = ({ allowedRoles, children, fallback = null }) => {
 
   return fallback;
 };
-
-/**
- * Hook personalizado para verificar roles desde JavaScript
- */
-export const useRoleGate = (allowedRoles) => {
-  const { role, user } = useAuth();
-
-  if (!user || !role) {
-    return false;
-  }
-
-  const normalizedRole = role.toLowerCase();
-  const normalizedAllowedRoles = allowedRoles.map(r => r.toLowerCase());
-  
-  const hasAccess = normalizedAllowedRoles.includes(normalizedRole);
-  const isStaff = user.is_staff || user.is_superuser;
-
-  return hasAccess || isStaff;
-};

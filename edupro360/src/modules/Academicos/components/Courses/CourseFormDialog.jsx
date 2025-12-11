@@ -20,7 +20,6 @@ import {
 import { Save, Close } from '@mui/icons-material';
 import { asignaturasService } from '../../services/asignaturasService';
 import { periodosService } from '../../services/periodosService';
-import { useAuth } from '../../../Usuarios';
 
 const ESTADOS = [
     { value: 'planificacion', label: 'En Planificación' },
@@ -30,7 +29,6 @@ const ESTADOS = [
 ];
 
 export const CourseFormDialog = ({ open, onClose, course = null, onSuccess }) => {
-    const { user } = useAuth();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [periodos, setPeriodos] = useState([]);

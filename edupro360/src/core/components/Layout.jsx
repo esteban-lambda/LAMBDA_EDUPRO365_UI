@@ -24,110 +24,142 @@ import { PermissionGate } from './PermissionGate';
 
 const drawerWidth = 240;
 
-// Menú basado en permisos - Cada item se muestra según los permisos del usuario
+/**
+ * Menú de navegación organizado por roles y permisos
+ * Cada usuario solo ve las opciones a las que tiene acceso
+ */
 const menuItems = [
-  // Dashboard - Todos los usuarios autenticados
+  // ========================================
+  // SECCIÓN COMÚN - Todos los usuarios
+  // ========================================
   { 
     text: 'Dashboard', 
     icon: <Dashboard />, 
     path: '/dashboard',
-    alwaysShow: true // Visible para todos los autenticados
+    alwaysShow: true,
+    section: 'general'
   },
   
-  // Gestión de Usuarios - Requiere permiso de gestión
+  // ========================================
+  // SECCIÓN ADMINISTRACIÓN - Solo Admin
+  // ========================================
   { 
     text: 'Gestión de Usuarios', 
     icon: <ManageAccounts />, 
     path: '/usuarios',
-    permissions: ['usuarios.gestionar_usuarios']
+    permissions: ['usuarios.gestionar_usuarios'],
+    section: 'admin',
+    description: 'Crear y gestionar usuarios del sistema'
   },
   
-  // Permisos y Roles - Solo administradores
   { 
     text: 'Permisos y Roles', 
     icon: <Security />, 
     path: '/usuarios/permisos',
-    permissions: ['usuarios.asignar_roles', 'usuarios.gestionar_usuarios']
+    permissions: ['usuarios.asignar_roles', 'usuarios.gestionar_usuarios'],
+    section: 'admin',
+    description: 'Asignar roles y permisos'
   },
   
-  // Gestión de Asignaturas - Administradores y Coordinadores
   { 
     text: 'Gestión de Asignaturas', 
     icon: <LibraryBooks />, 
     path: '/academicos/asignaturas-gestion',
-    permissions: ['academicos.crear_asignatura', 'academicos.editar_asignatura']
+    permissions: ['academicos.crear_asignatura', 'academicos.editar_asignatura'],
+    section: 'admin',
+    description: 'Administrar asignaturas del sistema'
   },
   
-  // Mis Asignaturas/Cursos - Todos
-  { 
-    text: 'Mis Asignaturas', 
-    icon: <School />, 
-    path: '/cursos',
-    alwaysShow: true
-  },
-  
-  // Tareas - Todos
-  { 
-    text: 'Tareas', 
-    icon: <Assignment />, 
-    path: '/tareas',
-    alwaysShow: true
-  },
-  
-  // Nueva Tarea - Docentes con permiso
-  { 
-    text: 'Nueva Tarea', 
-    icon: <AddTask />, 
-    path: '/academicos/nueva-tarea',
-    permissions: ['academicos.crear_tarea']
-  },
-  
-  // Entregas - Todos
-  { 
-    text: 'Entregas', 
-    icon: <AssignmentTurnedIn />, 
-    path: '/entregas',
-    alwaysShow: true
-  },
-  
-  // Calificaciones - Todos
-  { 
-    text: 'Calificaciones', 
-    icon: <Grade />, 
-    path: '/calificaciones',
-    permissions: ['academicos.ver_calificaciones', 'academicos.crear_calificacion']
-  },
-  
-  // Mi Progreso - Todos los autenticados
-  { 
-    text: 'Mi Progreso', 
-    icon: <TrendingUp />, 
-    path: '/progreso',
-    alwaysShow: true
-  },
-  
-  // Notificaciones - Docentes y Administradores con permiso gestionar_periodos
   { 
     text: 'Notificaciones', 
     icon: <Notifications />, 
     path: '/academicos/notificaciones',
-    permissions: ['academicos.gestionar_periodos']
+    permissions: ['academicos.gestionar_periodos'],
+    section: 'admin',
+    description: 'Gestionar recordatorios y notificaciones'
   },
   
-  // Reportes Mensuales - Usuarios con permiso recibir_notificacion_estado_mensual
+  { 
+    text: 'Reportes del Sistema', 
+    icon: <Assessment />, 
+    path: '/reportes',
+    permissions: ['academicos.ver_estadisticas'],
+    section: 'admin',
+    description: 'Ver estadísticas y reportes generales'
+  },
+  
   { 
     text: 'Reportes Mensuales', 
     icon: <Assessment />, 
     path: '/academicos/reportes-mensuales',
-    permissions: ['usuarios.recibir_notificacion_estado_mensual']
+    permissions: ['usuarios.recibir_notificacion_estado_mensual'],
+    section: 'admin',
+    description: 'Reportes mensuales del sistema'
   },
   
-  // Reportes - Ver estadísticas
+  // ========================================
+  // SECCIÓN DOCENTE - Profesores
+  // ========================================
   { 
-    text: 'Reportes', 
-    icon: <Assessment />, 
-    path: '/reportes',
-    permissions: ['academicos.ver_estadisticas']
+    text: 'Mis Asignaturas', 
+    icon: <School />, 
+    path: '/cursos',
+    alwaysShow: true,
+    section: 'docente'
+  },
+  
+  { 
+    text: 'Nueva Tarea', 
+    icon: <AddTask />, 
+    path: '/academicos/nueva-tarea',
+    permissions: ['academicos.crear_tarea'],
+    section: 'docente',
+    description: 'Crear tareas para estudiantes'
+  },
+  
+  { 
+    text: 'Calificar Entregas', 
+    icon: <Grade />, 
+    path: '/calificaciones',
+    permissions: ['academicos.crear_calificacion'],
+    section: 'docente',
+    description: 'Revisar y calificar trabajos'
+  },
+  
+  // ========================================
+  // SECCIÓN ESTUDIANTE - Alumnos
+  // ========================================
+  { 
+    text: 'Tareas', 
+    icon: <Assignment />, 
+    path: '/tareas',
+    alwaysShow: true,
+    section: 'estudiante'
+  },
+  
+  { 
+    text: 'Mis Entregas', 
+    icon: <AssignmentTurnedIn />, 
+    path: '/entregas',
+    alwaysShow: true,
+    section: 'estudiante'
+  },
+  
+  { 
+    text: 'Mis Calificaciones', 
+    icon: <Grade />, 
+    path: '/calificaciones',
+    permissions: ['academicos.ver_calificaciones'],
+    section: 'estudiante',
+    description: 'Ver mis notas'
+  },
+  
+  { 
+    text: 'Mi Progreso', 
+    icon: <TrendingUp />, 
+    path: '/progreso',
+    alwaysShow: true,
+    section: 'estudiante'
   },
 ];
 
@@ -140,8 +172,8 @@ export const Layout = ({ children }) => {
 
   // Verificar si un item debe mostrarse
   const shouldShowItem = (item) => {
-    // Staff y superuser ven todo
-    if (user?.is_staff || user?.is_superuser) return true;
+    // Staff y superuser ven todo (soportar tanto español como inglés)
+    if (user?.is_staff || user?.is_superuser || user?.es_staff || user?.es_superusuario) return true;
     
     // Items marcados como alwaysShow
     if (item.alwaysShow) return true;
@@ -155,6 +187,14 @@ export const Layout = ({ children }) => {
   };
 
   const visibleMenuItems = menuItems.filter(shouldShowItem);
+
+  // Agrupar items por sección
+  const groupedItems = {
+    general: visibleMenuItems.filter(item => item.section === 'general'),
+    admin: visibleMenuItems.filter(item => item.section === 'admin'),
+    docente: visibleMenuItems.filter(item => item.section === 'docente'),
+    estudiante: visibleMenuItems.filter(item => item.section === 'estudiante'),
+  };
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -173,8 +213,50 @@ export const Layout = ({ children }) => {
     navigate('/login');
   };
 
+  // Componente para renderizar items del menú
+  const renderMenuItems = (items) => (
+    items.map((item) => (
+      <ListItemButton
+        key={item.text}
+        onClick={() => navigate(item.path)}
+        selected={location.pathname === item.path}
+        sx={{
+          borderRadius: 1.5,
+          mb: 0.5,
+          py: 1.5,
+          px: 2,
+          '&.Mui-selected': {
+            bgcolor: '#EBF4FF',
+            color: '#4169FF',
+            '& .MuiListItemIcon-root': {
+              color: '#4169FF',
+            },
+            '&:hover': {
+              bgcolor: '#DBEAFE',
+            },
+          },
+          '&:hover': {
+            bgcolor: '#F7FAFC',
+          },
+        }}
+      >
+        <ListItemIcon sx={{ minWidth: 40, color: '#718096' }}>
+          {item.icon}
+        </ListItemIcon>
+        <ListItemText 
+          primary={item.text}
+          primaryTypographyProps={{
+            fontSize: '14px',
+            fontWeight: location.pathname === item.path ? 600 : 500,
+          }}
+        />
+      </ListItemButton>
+    ))
+  );
+
   const drawer = (
-    <Box sx={{ height: '100%', bgcolor: '#FFFFFF' }}>
+    <Box sx={{ height: '100%', bgcolor: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
+      {/* Logo */}
       <Box sx={{ p: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
         <Box
           sx={{
@@ -196,47 +278,74 @@ export const Layout = ({ children }) => {
         </Typography>
       </Box>
       
-      <List sx={{ px: 2, py: 1 }}>
-        {visibleMenuItems.map((item) => (
-          <ListItemButton
-            key={item.text}
-            onClick={() => navigate(item.path)}
-            selected={location.pathname === item.path}
-            sx={{
-              borderRadius: 1.5,
-              mb: 0.5,
-              py: 1.5,
-              px: 2,
-              '&.Mui-selected': {
-                bgcolor: '#EBF4FF',
-                color: '#4169FF',
-                '& .MuiListItemIcon-root': {
-                  color: '#4169FF',
-                },
-                '&:hover': {
-                  bgcolor: '#DBEAFE',
-                },
-              },
-              '&:hover': {
-                bgcolor: '#F7FAFC',
-              },
-            }}
-          >
-            <ListItemIcon sx={{ minWidth: 40, color: '#718096' }}>{item.icon}</ListItemIcon>
-            <ListItemText 
-              primary={item.text} 
-              primaryTypographyProps={{ 
-                fontWeight: location.pathname === item.path ? 600 : 500,
-                fontSize: '15px',
-                color: location.pathname === item.path ? '#4169FF' : '#4A5568',
-              }} 
-            />
-          </ListItemButton>
-        ))}
-      </List>
+      {/* Rol del usuario */}
+      <Box sx={{ px: 3, pb: 2 }}>
+        <Box sx={{ bgcolor: '#F7FAFC', borderRadius: 1.5, py: 1, px: 2 }}>
+          <Typography variant="caption" sx={{ color: '#718096', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>
+            Rol actual
+          </Typography>
+          <Typography variant="body2" sx={{ color: '#1A202C', fontSize: '13px', fontWeight: 600, mt: 0.5 }}>
+            {getRoleDisplayName(role)}
+          </Typography>
+        </Box>
+      </Box>
 
-      <Box sx={{ position: 'absolute', bottom: 0, width: '100%', p: 2 }}>
-        <Divider sx={{ mb: 2, borderColor: '#E2E8F0' }} />
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 2 }}>
+        {/* Sección General */}
+        {groupedItems.general.length > 0 && (
+          <List sx={{ py: 0 }}>
+            {renderMenuItems(groupedItems.general)}
+          </List>
+        )}
+
+        {/* Sección Administración */}
+        {groupedItems.admin.length > 0 && (
+          <>
+            <Divider sx={{ my: 2, mx: 1 }} />
+            <Box sx={{ px: 2, mb: 1 }}>
+              <Typography variant="caption" sx={{ color: '#A0AEC0', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Administración
+              </Typography>
+            </Box>
+            <List sx={{ py: 0 }}>
+              {renderMenuItems(groupedItems.admin)}
+            </List>
+          </>
+        )}
+
+        {/* Sección Docente */}
+        {groupedItems.docente.length > 0 && (
+          <>
+            <Divider sx={{ my: 2, mx: 1 }} />
+            <Box sx={{ px: 2, mb: 1 }}>
+              <Typography variant="caption" sx={{ color: '#A0AEC0', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Gestión Docente
+              </Typography>
+            </Box>
+            <List sx={{ py: 0 }}>
+              {renderMenuItems(groupedItems.docente)}
+            </List>
+          </>
+        )}
+
+        {/* Sección Estudiante */}
+        {groupedItems.estudiante.length > 0 && (
+          <>
+            <Divider sx={{ my: 2, mx: 1 }} />
+            <Box sx={{ px: 2, mb: 1 }}>
+              <Typography variant="caption" sx={{ color: '#A0AEC0', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Mis Actividades
+              </Typography>
+            </Box>
+            <List sx={{ py: 0 }}>
+              {renderMenuItems(groupedItems.estudiante)}
+            </List>
+          </>
+        )}
+      </Box>
+
+      {/* User Profile Footer */}
+      <Box sx={{ p: 2, borderTop: '1px solid #E2E8F0' }}>
         <ListItem
           sx={{
             borderRadius: 1.5,

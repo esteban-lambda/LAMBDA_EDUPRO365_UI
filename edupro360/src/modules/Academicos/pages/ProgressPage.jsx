@@ -25,7 +25,6 @@ import {
 } from '@mui/icons-material';
 import { Layout, RoleGate } from '../../../core';
 import { useMiProgreso, useMisAsignaturas } from '../hooks';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
 import { ROLES } from '../../../core/constants/roles';
 import { ProgressChart } from '../components/Progress/ProgressChart';
 import { GradesDistribution } from '../components/Progress/GradesDistribution';
@@ -33,12 +32,13 @@ import { PerformanceTimeline } from '../components/Progress/PerformanceTimeline'
 
 export const ProgressPage = () => {
   const [selectedAsignatura, setSelectedAsignatura] = useState('todas');
-  const { isAdmin, isDocente, isEstudiante } = useAuth();
 
   const { data: progreso, isLoading, error } = useMiProgreso();
   const { data: asignaturas } = useMisAsignaturas();
 
-  const promedioGeneral = progreso?.promedio_general?.toFixed?.(2) || progreso?.promedio_general || 0;
+  const promedioGeneral = typeof progreso?.promedio_general === 'number' 
+    ? progreso.promedio_general 
+    : parseFloat(progreso?.promedio_general) || 0;
   const totalCreditos = progreso?.total_creditos || 0;
   const creditosAprobados = progreso?.creditos_aprobados || 0;
 

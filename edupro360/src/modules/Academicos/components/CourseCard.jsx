@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography, Box, Chip, IconButton, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { MoreVert, Edit, Visibility, PersonAdd } from '@mui/icons-material';
 import { useState } from 'react';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 import { useNavigate } from 'react-router-dom';
 
 export const CourseCard = ({ curso, onEdit, onAssignTeacher }) => {

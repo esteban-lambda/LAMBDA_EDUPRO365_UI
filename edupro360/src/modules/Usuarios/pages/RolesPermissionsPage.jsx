@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Box,
     Container,
@@ -37,6 +37,7 @@ import {
     VpnKey
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
+import { Layout } from '../../../core';
 import { usuariosService } from '../services/usuariosService';
 import { permisosService } from '../services/permisosService';
 
@@ -54,11 +55,7 @@ export const RolesPermissionsPage = () => {
     const [selectedRoles, setSelectedRoles] = useState([]);
     const [tabValue, setTabValue] = useState(0);
 
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setIsLoading(true);
         try {
             const [usuariosData, permisosData, rolesData] = await Promise.all([
@@ -76,7 +73,11 @@ export const RolesPermissionsPage = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [enqueueSnackbar]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
     const handleOpenDialog = async (usuario) => {
         setSelectedUsuario(usuario);
@@ -205,7 +206,8 @@ export const RolesPermissionsPage = () => {
     }, {});
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Layout>
+            <Container maxWidth="xl" sx={{ py: 4 }}>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
@@ -423,5 +425,6 @@ export const RolesPermissionsPage = () => {
                 </DialogActions>
             </Dialog>
         </Container>
+        </Layout>
     );
 };

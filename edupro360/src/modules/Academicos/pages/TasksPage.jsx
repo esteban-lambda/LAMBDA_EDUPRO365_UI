@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Box, Typography, TextField, InputAdornment, Chip, ToggleButtonGroup, ToggleButton, Grid, Button, Container, Stack, Fade, CircularProgress, Alert } from '@mui/material';
+import { Box, Typography, TextField, InputAdornment, Chip, ToggleButtonGroup, ToggleButton, Grid, Button, Container, Stack, Fade, CircularProgress, Alert, Paper } from '@mui/material';
 import { Search, ViewList, CalendarMonth, Add, FilterList, TrendingUp } from '@mui/icons-material';
 import { TaskCard } from '../components/TaskCard';
 import { useTasks } from '../hooks/useTasks';
 import { Layout, PermissionGate } from '../../../core';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 import { useNavigate } from 'react-router-dom';
 
 export const TasksPage = () => {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
     Box,
     Container,
@@ -32,6 +32,7 @@ import {
     Email
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
+import { Layout } from '../../../core';
 import { notificacionesService } from '../services/notificacionesService';
 import dayjs from 'dayjs';
 
@@ -41,11 +42,7 @@ export const MonthlyReportPage = () => {
     const [isLoading, setIsLoading] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
 
-    useEffect(() => {
-        loadReporte();
-    }, []);
-
-    const loadReporte = async () => {
+    const loadReporte = useCallback(async () => {
         setIsLoading(true);
         try {
             const data = await notificacionesService.getUltimoReporte();
@@ -58,17 +55,21 @@ export const MonthlyReportPage = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [enqueueSnackbar]);
+
+    useEffect(() => {
+        loadReporte();
+    }, [loadReporte]);
 
     const handleGenerarReporte = async () => {
         setIsGenerating(true);
         try {
-            await notificacionesService.generarReporteMensual();
-            enqueueSnackbar('Reporte generado exitosamente', { variant: 'success' });
-            setTimeout(() => loadReporte(), 2000);
+            await notificacionesService.generarReporteMensual(null, null, null);
+            enqueueSnackbar('Reporte en proceso de generación', { variant: 'success' });
+            setTimeout(() => loadReporte(), 3000);
         } catch (error) {
             console.error('Error generando reporte:', error);
-            enqueueSnackbar('Error al generar reporte', { variant: 'error' });
+            enqueueSnackbar(error.response?.data?.error || 'Error al generar reporte', { variant: 'error' });
         } finally {
             setIsGenerating(false);
         }
@@ -76,9 +77,11 @@ export const MonthlyReportPage = () => {
 
     if (isLoading) {
         return (
-            <Container maxWidth="xl" sx={{ py: 4 }}>
-                <LinearProgress />
-            </Container>
+            <Layout>
+                <Container maxWidth="xl" sx={{ py: 4 }}>
+                    <LinearProgress />
+                </Container>
+            </Layout>
         );
     }
 
@@ -89,7 +92,8 @@ export const MonthlyReportPage = () => {
     };
 
     return (
-        <Container maxWidth="xl" sx={{ py: 4 }}>
+        <Layout>
+            <Container maxWidth="xl" sx={{ py: 4 }}>
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
@@ -365,5 +369,6 @@ export const MonthlyReportPage = () => {
                 </>
             )}
         </Container>
+        </Layout>
     );
 };

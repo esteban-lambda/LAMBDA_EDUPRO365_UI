@@ -4,7 +4,7 @@ import { Layout } from '../../../core';
 import { PermissionGate } from '../../../core/components/PermissionGate';
 import { useNavigate } from 'react-router-dom';
 import { useDashboard } from '../hooks';
-import { useAuth } from '../../Usuarios/hooks/useAuth';
+import { useAuth } from '../../Usuarios';
 
 // StatCard component - Tarjeta de estadística
 const StatCard = ({ title, value, icon, color, subtitle }) => (
@@ -41,13 +41,15 @@ export const DashboardPage = () => {
   const getWelcomeMessage = () => {
     const nombre = user?.nombre || user?.first_name || 'Usuario';
     if (can.hasPermission('academicos.ver_todas_calificaciones')) {
-      return `Panel administrativo - Vista general del sistema`;
+      return 'Panel administrativo - Vista general del sistema';
     }
     if (can.hasPermission('academicos.editar_asignatura')) {
       return `Bienvenido, Profesor ${nombre}. Resumen de tus asignaturas`;
     }
     return `Bienvenido, ${nombre}. Aquí está tu resumen académico`;
   };
+
+  const welcomeMessage = getWelcomeMessage();
 
   // Loading state
   if (resumen.isLoading || proximasEntregas.isLoading || calificacionesRecientes.isLoading || progresoPorAsignatura.isLoading) {
@@ -87,7 +89,7 @@ export const DashboardPage = () => {
             Dashboard
           </Typography>
           <Typography color="textSecondary">
-            Bienvenido de vuelta, aquí está tu resumen académico
+            {welcomeMessage}
           </Typography>
         </Box>
 
