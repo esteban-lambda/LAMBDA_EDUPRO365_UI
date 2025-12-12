@@ -1,4 +1,6 @@
 import { Container, Grid, Typography, Box, CircularProgress, Alert } from '@mui/material';
+import Pagination from '@mui/material/Pagination';
+import { useState } from 'react';
 import { BarChart, TrendingUp, School } from '@mui/icons-material';
 import { Layout } from '../../../core';
 import { PermissionGate } from '../../../core/components/PermissionGate';
@@ -226,37 +228,72 @@ export const GradesPage = () => {
       </Box>
 
       <Container maxWidth="xl" sx={{ pb: 6 }}>
-        {isLoading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-            <CircularProgress size={60} sx={{ color: '#8b5cf6' }} />
-          </Box>
-        ) : error ? (
-          <Box sx={{ textAlign: 'center', py: 8 }}>
-            <Typography variant="h6" color="error" gutterBottom>
-              Error al cargar las calificaciones
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {error.message || 'Por favor, intenta nuevamente más tarde'}
-            </Typography>
-          </Box>
-        ) : !calificaciones || calificaciones.length === 0 ? (
-          <Box sx={{ textAlign: 'center', py: 8 }}>
-            <Typography variant="h6" color="text.secondary" gutterBottom>
-              No hay calificaciones disponibles
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Aún no tienes calificaciones registradas
-            </Typography>
-          </Box>
-        ) : (
-          <Grid container spacing={3}>
-            {calificaciones.map((calificacion) => (
-              <Grid item xs={12} sm={6} lg={4} key={calificacion.id}>
-                <GradeCard calificacion={calificacion} />
-              </Grid>
-            ))}
-          </Grid>
-        )}
+        {(() => {
+          const CARDS_PER_PAGE = 6;
+          const [page, setPage] = useState(1);
+          // Si loading o error, mostrar esos estados
+          if (isLoading) {
+            return (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+                <CircularProgress size={60} sx={{ color: '#8b5cf6' }} />
+              </Box>
+            );
+          }
+          if (error) {
+            return (
+              <Box sx={{ textAlign: 'center', py: 8 }}>
+                <Typography variant="h6" color="error" gutterBottom>
+                  Error al cargar las calificaciones
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {error.message || 'Por favor, intenta nuevamente más tarde'}
+                </Typography>
+              </Box>
+            );
+          }
+          if (!calificaciones || calificaciones.length === 0) {
+            return (
+              <Box sx={{ textAlign: 'center', py: 8 }}>
+                <Typography variant="h6" color="text.secondary" gutterBottom>
+                  No hay calificaciones disponibles
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Aún no tienes calificaciones registradas
+                </Typography>
+              </Box>
+            );
+          }
+          // Paginación y grid
+          const totalPages = Math.ceil(calificaciones.length / CARDS_PER_PAGE);
+          const paginated = calificaciones.slice((page - 1) * CARDS_PER_PAGE, page * CARDS_PER_PAGE);
+          const emptySlots = CARDS_PER_PAGE - paginated.length;
+          return <>
+            <Grid container spacing={3}>
+              {paginated.map((calificacion) => (
+                <Grid item xs={12} sm={6} lg={4} key={calificacion.id}>
+                  <GradeCard calificacion={calificacion} />
+                </Grid>
+              ))}
+              {/* Empty slots to keep grid uniform */}
+              {Array.from({ length: emptySlots }).map((_, i) => (
+                <Grid item xs={12} sm={6} lg={4} key={`empty-${i}`}>
+                  <Box sx={{ minHeight: 320, opacity: 0 }} />
+                </Grid>
+              ))}
+            </Grid>
+            {totalPages > 1 && (
+              <Box display="flex" justifyContent="center" mt={4}>
+                <Pagination
+                  count={totalPages}
+                  page={page}
+                  onChange={(_, value) => setPage(value)}
+                  color="primary"
+                  size="large"
+                />
+              </Box>
+            )}
+          </>;
+        })()}
       </Container>
     </Layout>
   );

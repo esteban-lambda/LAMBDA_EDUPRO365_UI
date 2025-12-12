@@ -48,19 +48,23 @@ export const GradeCard = ({ calificacion }) => {
     return (
         <Box
             sx={{
-                height: '100%',
+                height: '320px',
+                minHeight: '320px',
+                maxHeight: '320px',
                 position: 'relative',
-                bgcolor: 'rgba(255, 255, 255, 0.02)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.05)',
-                borderRadius: 2,
+                bgcolor: `linear-gradient(135deg, ${color}22 0%, #fff 100%)`,
+                border: `2px solid ${color}55`,
+                borderRadius: 3,
                 overflow: 'hidden',
                 transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                 cursor: 'pointer',
+                boxShadow: `0 8px 32px ${color}22`,
+                display: 'flex',
+                flexDirection: 'column',
                 '&:hover': {
-                    transform: 'translateY(-4px) scale(1.02)',
-                    border: `1px solid ${color}40`,
-                    boxShadow: `0 20px 40px ${color}20`,
+                    transform: 'translateY(-8px) scale(1.03)',
+                    border: `2px solid ${color}`,
+                    boxShadow: `0 20px 40px ${color}44`,
                 },
                 '&::before': {
                     content: '""',
@@ -68,23 +72,35 @@ export const GradeCard = ({ calificacion }) => {
                     top: 0,
                     left: 0,
                     right: 0,
-                    height: '3px',
+                    height: '5px',
                     background: `linear-gradient(90deg, ${color}, ${color}dd)`,
                     boxShadow: `0 0 15px ${color}60`,
                 },
             }}
         >
-            <CardContent sx={{ p: 3 }}>
+            <CardContent sx={{
+                p: 3,
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                minHeight: 0,
+            }}>
                 {/* Header con materia y trend */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2, minHeight: 32, flexShrink: 0 }}>
                     <Typography
                         variant="subtitle2"
+                        noWrap
                         sx={{
                             color: 'text.secondary',
                             fontWeight: 600,
                             fontSize: '0.875rem',
                             textTransform: 'uppercase',
                             letterSpacing: '0.5px',
+                            maxWidth: '170px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                         }}
                     >
                         {materia}
@@ -126,11 +142,11 @@ export const GradeCard = ({ calificacion }) => {
                 <Box
                     sx={{
                         display: 'flex',
-                        flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        mb: 3,
-                        position: 'relative',
+                        flex: 1,
+                        minHeight: 0,
+                        mb: 2,
                     }}
                 >
                     <Box sx={{ position: 'relative', display: 'inline-flex' }}>
@@ -207,6 +223,7 @@ export const GradeCard = ({ calificacion }) => {
                         borderRadius: 1.5,
                         border: '1px solid rgba(255, 255, 255, 0.03)',
                         textAlign: 'center',
+                        flexShrink: 0,
                     }}
                 >
                     <Typography

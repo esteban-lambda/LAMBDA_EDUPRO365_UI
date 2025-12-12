@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Box, Typography, TextField, InputAdornment, Chip, ToggleButtonGroup, ToggleButton, Grid, Button, Container, Stack, Fade, CircularProgress, Alert, Paper } from '@mui/material';
 import { Search, ViewList, CalendarMonth, Add, FilterList, TrendingUp } from '@mui/icons-material';
 import { TaskCard } from '../components/TaskCard';
@@ -6,6 +6,7 @@ import { useTasks } from '../hooks/useTasks';
 import { Layout, PermissionGate } from '../../../core';
 import { useAuth } from '../../Usuarios';
 import { useNavigate } from 'react-router-dom';
+import Pagination from '@mui/material/Pagination';
 
 export const TasksPage = () => {
     const { isAdmin, isDocente, isEstudiante, can } = useAuth();
@@ -14,6 +15,8 @@ export const TasksPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterStatus, setFilterStatus] = useState('all');
     const [viewMode, setViewMode] = useState('list');
+    const [page, setPage] = useState(1);
+    const TASKS_PER_PAGE = 6;
 
     const statusFilters = [
         { label: 'Todas', value: 'all' },
@@ -31,6 +34,14 @@ export const TasksPage = () => {
         const matchesStatus = filterStatus === 'all' || task.estado?.toLowerCase() === filterStatus;
         return matchesSearch && matchesStatus;
     });
+
+    // Reiniciar página al cambiar búsqueda o filtro
+    useEffect(() => { setPage(1); }, [searchQuery, filterStatus, viewMode]);
+
+    // Paginación de tareas filtradas
+    const totalPages = Math.ceil(filteredTasks.length / TASKS_PER_PAGE);
+    const paginatedTasks = filteredTasks.slice((page - 1) * TASKS_PER_PAGE, page * TASKS_PER_PAGE);
+    const emptySlots = TASKS_PER_PAGE - paginatedTasks.length;
 
     // Determinar mensaje según permisos
     const getRoleMessage = () => {
@@ -416,35 +427,61 @@ export const TasksPage = () => {
                     </Box>
                 </Box>
 
-                {/* Tasks Grid con animación */}
-                <Fade in timeout={500}>
-                    <Grid container spacing={3}>
-                        {filteredTasks?.map((tarea, index) => (
-                            <Grid item xs={12} sm={6} lg={4} key={tarea.id}>
-                                <Box
-                                    sx={{
-                                        animation: 'fadeInUp 0.4s ease-out',
-                                        animationDelay: `${index * 0.05}s`,
-                                        animationFillMode: 'both',
-                                        '@keyframes fadeInUp': {
-                                            from: {
-                                                opacity: 0,
-                                                transform: 'translateY(20px)',
+                {viewMode === 'list' && (
+                    <Fade in timeout={500}>
+                        <Grid container spacing={3}>
+                            {paginatedTasks.map((tarea, index) => (
+                                <Grid item xs={12} sm={6} md={4} key={tarea.id}>
+                                    <Box
+                                        sx={{
+                                            minHeight: 270,
+                                            maxHeight: 270,
+                                            display: 'flex',
+                                            alignItems: 'stretch',
+                                            animation: 'fadeInUp 0.4s ease-out',
+                                            animationDelay: `${index * 0.05}s`,
+                                            animationFillMode: 'both',
+                                            '@keyframes fadeInUp': {
+                                                from: { opacity: 0, transform: 'translateY(20px)' },
+                                                to: { opacity: 1, transform: 'translateY(0)' },
                                             },
-                                            to: {
-                                                opacity: 1,
-                                                transform: 'translateY(0)',
-                                            },
-                                        },
-                                    }}
-                                >
-                                    <TaskCard tarea={tarea} />
-                                </Box>
-                            </Grid>
-                        ))}
-                    </Grid>
-                </Fade>
+                                        }}
+                                    >
+                                        <TaskCard tarea={tarea} />
+                                    </Box>
+                                </Grid>
+                            ))}
+                            {/* Espacios vacíos para mantener el grid */}
+                            {Array.from({ length: emptySlots }).map((_, i) => (
+                                <Grid item xs={12} sm={6} md={4} key={`empty-${i}`}>
+                                    <Box sx={{ minHeight: 270, maxHeight: 270, opacity: 0 }} />
+                                </Grid>
+                            ))}
+                        </Grid>
+                    </Fade>
+                )}
 
+                {/* Paginación */}
+                {viewMode === 'list' && totalPages > 1 && (
+                    <Box display="flex" justifyContent="center" mt={4}>
+                        <Pagination
+                            count={totalPages}
+                            page={page}
+                            onChange={(_, value) => setPage(value)}
+                            color="primary"
+                            size="large"
+                        />
+                    </Box>
+                )}
+
+                {/* Vista de calendario (placeholder) */}
+                {viewMode === 'calendar' && (
+                    <Box sx={{ minHeight: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8b5cf6', fontWeight: 700, fontSize: 24 }}>
+                        Vista de calendario próximamente
+                    </Box>
+                )}
+
+                {/* Estado vacío */}
                 {filteredTasks?.length === 0 && (
                     <Paper
                         elevation={0}

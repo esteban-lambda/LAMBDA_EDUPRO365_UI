@@ -2,7 +2,7 @@ import { api } from '../../../core';
 
 export const periodosService = {
   // Listar períodos académicos
-  getAll: async (params = {}) => {
+  getPeriodos: async (params = {}) => {
     const { data } = await api.get('/academicos/periodos/', { params });
     return data;
   },

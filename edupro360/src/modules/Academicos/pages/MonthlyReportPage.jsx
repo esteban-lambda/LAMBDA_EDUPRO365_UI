@@ -35,6 +35,9 @@ import { useSnackbar } from 'notistack';
 import { Layout } from '../../../core';
 import { notificacionesService } from '../services/notificacionesService';
 import dayjs from 'dayjs';
+import 'dayjs/locale/es';
+
+dayjs.locale('es');
 
 export const MonthlyReportPage = () => {
     const { enqueueSnackbar } = useSnackbar();
@@ -97,10 +100,7 @@ export const MonthlyReportPage = () => {
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                        Reporte Mensual Académico
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Consolidado automático del desempeño académico (HU-12)
+                        Reporte Académico Mensual 
                     </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2 }}>

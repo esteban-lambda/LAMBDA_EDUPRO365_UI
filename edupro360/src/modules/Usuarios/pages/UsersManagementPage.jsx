@@ -504,7 +504,13 @@ export const UsersManagementPage = () => {
                   {usersArray?.filter((u) => getUserData(u).rol === 'estudiante').length || 0}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Estudiantes
+                  Estudiantes (total)
+                </Typography>
+                <Typography variant="body2" color="success.main">
+                  Activos: {usersArray?.filter((u) => getUserData(u).rol === 'estudiante' && (u.activo || u.is_active)).length || 0}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Inactivos: {usersArray?.filter((u) => getUserData(u).rol === 'estudiante' && !(u.activo || u.is_active)).length || 0}
                 </Typography>
               </Paper>
             </Grid>
@@ -514,7 +520,13 @@ export const UsersManagementPage = () => {
                   {usersArray?.filter((u) => getUserData(u).rol === 'docente').length || 0}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Docentes
+                  Docentes (total)
+                </Typography>
+                <Typography variant="body2" color="success.main">
+                  Activos: {usersArray?.filter((u) => getUserData(u).rol === 'docente' && (u.activo || u.is_active)).length || 0}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Inactivos: {usersArray?.filter((u) => getUserData(u).rol === 'docente' && !(u.activo || u.is_active)).length || 0}
                 </Typography>
               </Paper>
             </Grid>
@@ -524,10 +536,32 @@ export const UsersManagementPage = () => {
                   {usersArray?.filter((u) => getUserData(u).rol === 'administrador').length || 0}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Administradores
+                  Administradores (total)
+                </Typography>
+                <Typography variant="body2" color="success.main">
+                  Activos: {usersArray?.filter((u) => getUserData(u).rol === 'administrador' && (u.activo || u.is_active)).length || 0}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Inactivos: {usersArray?.filter((u) => getUserData(u).rol === 'administrador' && !(u.activo || u.is_active)).length || 0}
                 </Typography>
               </Paper>
             </Grid>
+                      <Grid item xs={6} md={3}>
+                        <Paper sx={{ p: 2, textAlign: 'center' }}>
+                          <Typography variant="h4" fontWeight="bold" color="warning.main">
+                            {usersArray?.filter((u) => getUserData(u).rol === 'coordinador').length || 0}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            Coordinadores (total)
+                          </Typography>
+                          <Typography variant="body2" color="success.main">
+                            Activos: {usersArray?.filter((u) => getUserData(u).rol === 'coordinador' && (u.activo || u.is_active)).length || 0}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            Inactivos: {usersArray?.filter((u) => getUserData(u).rol === 'coordinador' && !(u.activo || u.is_active)).length || 0}
+                          </Typography>
+                        </Paper>
+                      </Grid>
           </Grid>
 
           {/* Tabla de usuarios */}

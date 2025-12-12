@@ -1,3 +1,8 @@
+  // Actualizar recordatorio existente
+  actualizarRecordatorio: async (recordatorioId, recordatorioData) => {
+    const { data } = await api.put(`/academicos/recordatorios/${recordatorioId}/`, recordatorioData);
+    return data;
+  },
 import { api } from '../../../core';
 
 export const notificacionesService = {

@@ -29,52 +29,29 @@ const ESTADOS = [
 ];
 
 export const CourseFormDialog = ({ open, onClose, course = null, onSuccess }) => {
+        const [formData, setFormData] = useState({
+            nombre: '',
+            codigo: '',
+            descripcion: '',
+            estado: 'planificacion',
+            periodo_academico_id: '',
+            docente_responsable_id: '',
+            creditos: 0,
+            horas_semanales: 0,
+            cupo_maximo: 30,
+        });
+        const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [periodos, setPeriodos] = useState([]);
     const [docentes, setDocentes] = useState([]);
     const [loadingData, setLoadingData] = useState(true);
 
-    const [formData, setFormData] = useState({
-        nombre: '',
-        codigo: '',
-        descripcion: '',
-        estado: 'planificacion',
-        periodo_academico_id: '',
-        docente_responsable_id: '',
-        creditos: 0,
-        horas_semanales: 0,
-        cupo_maximo: 30,
-    });
-
-    const [errors, setErrors] = useState({});
-
-    useEffect(() => {
-        if (open) {
-            loadInitialData();
-            if (course) {
-                setFormData({
-                    nombre: course.nombre || '',
-                    codigo: course.codigo || '',
-                    descripcion: course.descripcion || '',
-                    estado: course.estado || 'planificacion',
-                    periodo_academico_id: course.periodo_academico?.id || '',
-                    docente_responsable_id: course.docente_responsable?.id || '',
-                    creditos: course.creditos || 0,
-                    horas_semanales: course.horas_semanales || 0,
-                    cupo_maximo: course.cupo_maximo || 30,
-                });
-            } else {
-                resetForm();
-            }
-        }
-    }, [open, course]);
-
     const loadInitialData = async () => {
         try {
             setLoadingData(true);
             const [periodosData, docentesData] = await Promise.all([
-                periodosService.getAll(),
+                periodosService.getPeriodos(),
                 // Aquí deberías tener un servicio para obtener usuarios con rol Docente
                 fetch('/api/v1/usuarios/usuarios/?rol=Docente').then(res => res.json()).catch(() => ({ results: [] }))
             ]);
@@ -360,7 +337,7 @@ export const CourseFormDialog = ({ open, onClose, course = null, onSuccess }) =>
                     )}
                 </DialogContent>
 
-                <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid', borderColor: 'divider', justifyContent: 'center' }}>
                     <Button
                         onClick={onClose}
                         startIcon={<Close />}
@@ -373,6 +350,7 @@ export const CourseFormDialog = ({ open, onClose, course = null, onSuccess }) =>
                         variant="contained"
                         startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Save />}
                         disabled={loading || loadingData}
+                        sx={{ ml: 2 }}
                     >
                         {course ? 'Actualizar' : 'Crear Asignatura'}
                     </Button>

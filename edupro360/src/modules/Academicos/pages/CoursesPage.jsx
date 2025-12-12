@@ -1,4 +1,4 @@
-import { Box, Typography, Card, CardContent, Grid, Chip, Container, CircularProgress, Button } from '@mui/material';
+import { Box, Typography, Card, CardContent, Grid, Chip, Container, CircularProgress, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
 import { PeopleOutline, AssignmentOutlined, School, Settings } from '@mui/icons-material';
 import { Layout } from '../../../core';
 import { PermissionGate } from '../../../core/components/PermissionGate';
@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const CoursesPage = () => {
     const { data: cursos, isLoading, error } = useCourses();
-    const { can } = useAuth();
+    const { can, isAdmin } = useAuth();
     const navigate = useNavigate();
 
     // Asignar colores dinámicamente a los cursos
@@ -241,6 +241,31 @@ export const CoursesPage = () => {
                             Aún no estás matriculado en ningún curso
                         </Typography>
                     </Box>
+                ) : isAdmin ? (
+                    <TableContainer component={Paper} sx={{ mt: 4 }}>
+                        <Table>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>Código</TableCell>
+                                    <TableCell>Nombre</TableCell>
+                                    <TableCell>Profesor</TableCell>
+                                    <TableCell>Estudiantes</TableCell>
+                                    <TableCell>Tareas</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {cursosConColor.map((curso) => (
+                                    <TableRow key={curso.id} hover>
+                                        <TableCell>{curso.codigo}</TableCell>
+                                        <TableCell>{curso.nombre}</TableCell>
+                                        <TableCell>{curso.profesor || curso.nombre_profesor || 'Profesor'}</TableCell>
+                                        <TableCell>{curso.estudiantes || curso.total_estudiantes || 0}</TableCell>
+                                        <TableCell>{curso.tareas || curso.total_tareas || 0}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
                 ) : (
                     <Grid container spacing={3}>
                         {cursosConColor.map((curso) => (

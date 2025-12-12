@@ -30,6 +30,7 @@ import {
     Cancel,
     Refresh,
     Add,
+    Edit,
     CalendarToday,
     Assignment,
     CheckCircle,
@@ -51,12 +52,16 @@ export const NotificationsManagementPage = () => {
         tarea: '',
         tipo_recordatorio: '3_dias'
     });
+    const [editingId, setEditingId] = useState(null);
     const [errors, setErrors] = useState({});
     const [stats, setStats] = useState({
         pendientes: 0,
         enviados: 0,
         errores: 0
     });
+    // Filtros de búsqueda
+    const [search, setSearch] = useState('');
+    const [filterEstado, setFilterEstado] = useState('');
 
     const loadData = useCallback(async () => {
         setIsLoading(true);
@@ -88,8 +93,20 @@ export const NotificationsManagementPage = () => {
         loadData();
     }, [loadData]);
 
+
     const handleOpenDialog = () => {
         setFormData({ tarea: '', tipo_recordatorio: '3_dias' });
+        setEditingId(null);
+        setErrors({});
+        setOpenDialog(true);
+    };
+
+    const handleEditDialog = (recordatorio) => {
+        setFormData({
+            tarea: recordatorio.tarea || '',
+            tipo_recordatorio: recordatorio.tipo_recordatorio || '3_dias',
+        });
+        setEditingId(recordatorio.id);
         setErrors({});
         setOpenDialog(true);
     };
@@ -97,6 +114,7 @@ export const NotificationsManagementPage = () => {
     const handleCloseDialog = () => {
         setOpenDialog(false);
         setFormData({ tarea: '', tipo_recordatorio: '3_dias' });
+        setEditingId(null);
         setErrors({});
     };
 
@@ -120,15 +138,20 @@ export const NotificationsManagementPage = () => {
 
         setIsLoading(true);
         try {
-            await notificacionesService.crearRecordatorio(formData);
-            enqueueSnackbar('Recordatorio programado exitosamente', { variant: 'success' });
+            if (editingId) {
+                await notificacionesService.actualizarRecordatorio(editingId, formData);
+                enqueueSnackbar('Recordatorio actualizado exitosamente', { variant: 'success' });
+            } else {
+                await notificacionesService.crearRecordatorio(formData);
+                enqueueSnackbar('Recordatorio programado exitosamente', { variant: 'success' });
+            }
             handleCloseDialog();
             loadData();
         } catch (error) {
-            console.error('Error creando recordatorio:', error);
+            console.error('Error guardando recordatorio:', error);
             const errorMsg = error.response?.data?.error || 
                            error.response?.data?.detail ||
-                           'Error al crear recordatorio';
+                           'Error al guardar recordatorio';
             enqueueSnackbar(errorMsg, { variant: 'error' });
         } finally {
             setIsLoading(false);
@@ -163,34 +186,34 @@ export const NotificationsManagementPage = () => {
     return (
         <Layout>
             <Container maxWidth="xl" sx={{ py: 4 }}>
-            <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Box>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                        Gestión de Notificaciones
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Programa recordatorios automáticos para tareas (HU-11)
-                    </Typography>
+                <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Box>
+                        <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+                            Gestión de Notificaciones
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Programa recordatorios automáticos para tareas (HU-11)
+                        </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', gap: 2 }}>
+                        <Button
+                            variant="outlined"
+                            startIcon={<Refresh />}
+                            onClick={loadData}
+                            disabled={isLoading}
+                        >
+                            Actualizar
+                        </Button>
+                        <Button
+                            variant="contained"
+                            startIcon={<Add />}
+                            onClick={handleOpenDialog}
+                            sx={{ bgcolor: '#4169FF' }}
+                        >
+                            Programar Recordatorio
+                        </Button>
+                    </Box>
                 </Box>
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                    <Button
-                        variant="outlined"
-                        startIcon={<Refresh />}
-                        onClick={loadData}
-                        disabled={isLoading}
-                    >
-                        Actualizar
-                    </Button>
-                    <Button
-                        variant="contained"
-                        startIcon={<Add />}
-                        onClick={handleOpenDialog}
-                        sx={{ bgcolor: '#4169FF' }}
-                    >
-                        Programar Recordatorio
-                    </Button>
-                </Box>
-            </Box>
 
             {/* Estadísticas */}
             <Grid container spacing={3} sx={{ mb: 4 }}>
@@ -264,23 +287,53 @@ export const NotificationsManagementPage = () => {
                             <TableCell align="center"><strong>Acciones</strong></TableCell>
                         </TableRow>
                     </TableHead>
+                    {/* Filtros de búsqueda */}
+                    <Box sx={{ display: 'flex', gap: 2, p: 2, alignItems: 'center' }}>
+                        <TextField
+                            label="Buscar por tarea o asignatura"
+                            size="small"
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                            sx={{ minWidth: 220 }}
+                        />
+                        <TextField
+                            label="Estado"
+                            size="small"
+                            select
+                            value={filterEstado}
+                            onChange={e => setFilterEstado(e.target.value)}
+                            sx={{ minWidth: 150 }}
+                        >
+                            <MenuItem value="">Todos</MenuItem>
+                            <MenuItem value="pendiente">Pendiente</MenuItem>
+                            <MenuItem value="enviado">Enviado</MenuItem>
+                            <MenuItem value="cancelado">Cancelado</MenuItem>
+                            <MenuItem value="error">Error</MenuItem>
+                        </TextField>
+                    </Box>
                     <TableBody>
-                        {recordatorios.map((recordatorio) => (
+                        {recordatorios
+                            .filter(r => {
+                                const text = `${r.tarea_titulo || ''} ${r.asignatura_nombre || ''}`.toLowerCase();
+                                return text.includes(search.toLowerCase());
+                            })
+                            .filter(r => !filterEstado || r.estado === filterEstado)
+                            .map((recordatorio) => (
                             <TableRow key={recordatorio.id} hover>
                                 <TableCell>
                                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                         <Assignment sx={{ mr: 1, fontSize: 18, color: 'text.secondary' }} />
                                         <Typography variant="body2">
-                                            {recordatorio.tarea?.titulo || 'N/A'}
+                                            {recordatorio.tarea_titulo || 'N/A'}
                                         </Typography>
                                     </Box>
                                 </TableCell>
                                 <TableCell>
                                     <Typography variant="body2">
-                                        {recordatorio.tarea?.asignatura?.nombre || 'N/A'}
+                                        {recordatorio.asignatura_nombre || 'N/A'}
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary">
-                                        {recordatorio.tarea?.asignatura?.codigo || ''}
+                                        {recordatorio.asignatura_codigo || ''}
                                     </Typography>
                                 </TableCell>
                                 <TableCell>
@@ -315,13 +368,22 @@ export const NotificationsManagementPage = () => {
                                 </TableCell>
                                 <TableCell align="center">
                                     {recordatorio.estado === 'pendiente' && (
-                                        <IconButton
-                                            size="small"
-                                            onClick={() => handleCancelar(recordatorio.id)}
-                                            color="error"
-                                        >
-                                            <Cancel />
-                                        </IconButton>
+                                        <>
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => handleEditDialog(recordatorio)}
+                                                color="primary"
+                                            >
+                                                <Edit />
+                                            </IconButton>
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => handleCancelar(recordatorio.id)}
+                                                color="error"
+                                            >
+                                                <Cancel />
+                                            </IconButton>
+                                        </>
                                     )}
                                 </TableCell>
                             </TableRow>
@@ -394,11 +456,11 @@ export const NotificationsManagementPage = () => {
                         disabled={isLoading}
                         sx={{ bgcolor: '#4169FF' }}
                     >
-                        {isLoading ? 'Programando...' : 'Programar'}
+                        {isLoading ? (editingId ? 'Actualizando...' : 'Programando...') : (editingId ? 'Actualizar' : 'Programar')}
                     </Button>
                 </DialogActions>
             </Dialog>
         </Container>
         </Layout>
-    );
+    };
 };

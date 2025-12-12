@@ -12,7 +12,7 @@ export const useCourses = (params = {}) => {
     queryFn: async () => {
       // Si es admin, obtener todas las asignaturas
       if (isAdmin) {
-        return asignaturasService.getAll(params);
+        return asignaturasService.getAsignaturas(params);
       }
       // Si es docente o estudiante, obtener solo sus asignaturas
       return asignaturasService.getMisAsignaturas(params);

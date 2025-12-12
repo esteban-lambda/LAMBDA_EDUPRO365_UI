@@ -67,7 +67,12 @@ export const TaskCard = ({ tarea }) => {
         <Box
             onClick={() => navigate(`/tareas/${tarea.id}`)}
             sx={{
-                height: '100%',
+                height: '270px',
+                minHeight: '270px',
+                maxHeight: '270px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
                 cursor: 'pointer',
                 position: 'relative',
                 background: 'rgba(255, 255, 255, 0.9)',

@@ -2,7 +2,7 @@ import { api } from '../../../core';
 
 export const asignaturasService = {
   // Listar todas las asignaturas
-  getAll: async (params = {}) => {
+  getAsignaturas: async (params = {}) => {
     const { data } = await api.get('/academicos/asignaturas/', { params });
     return data;
   },

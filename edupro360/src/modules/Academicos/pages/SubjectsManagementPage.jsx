@@ -78,8 +78,8 @@ export const SubjectsManagementPage = () => {
         setIsLoading(true);
         try {
             const [asignaturasData, periodosData] = await Promise.all([
-                asignaturasService.getAll(),
-                periodosService.getAll()
+                asignaturasService.getAsignaturas(),
+                periodosService.getPeriodos()
             ]);
             setAsignaturas(asignaturasData.results || asignaturasData);
             setPeriodos(periodosData.results || periodosData);
@@ -160,11 +160,18 @@ export const SubjectsManagementPage = () => {
 
         setIsLoading(true);
         try {
+            // Transformar los datos para el backend
+            const dataToSend = {
+                ...formData,
+                periodo_academico_id: formData.periodo_academico
+            };
+            delete dataToSend.periodo_academico;
+
             if (editingAsignatura) {
-                await asignaturasService.update(editingAsignatura.id, formData);
+                await asignaturasService.update(editingAsignatura.id, dataToSend);
                 enqueueSnackbar('Asignatura actualizada exitosamente', { variant: 'success' });
             } else {
-                await asignaturasService.create(formData);
+                await asignaturasService.create(dataToSend);
                 enqueueSnackbar('Asignatura creada exitosamente', { variant: 'success' });
             }
             handleCloseDialog();
@@ -313,6 +320,7 @@ export const SubjectsManagementPage = () => {
                                         size="small"
                                         onClick={() => handleOpenDialog(asignatura)}
                                         color="primary"
+                                        title="Editar"
                                     >
                                         <Edit />
                                     </IconButton>
@@ -321,6 +329,7 @@ export const SubjectsManagementPage = () => {
                                             size="small"
                                             onClick={() => handleChangeEstado(asignatura.id, 'activa')}
                                             color="success"
+                                            title="Activar"
                                         >
                                             <CheckCircle />
                                         </IconButton>
@@ -330,14 +339,36 @@ export const SubjectsManagementPage = () => {
                                             size="small"
                                             onClick={() => handleChangeEstado(asignatura.id, 'inactiva')}
                                             color="warning"
+                                            title="Desactivar"
                                         >
                                             <Cancel />
+                                        </IconButton>
+                                    )}
+                                    {asignatura.estado === 'inactiva' && (
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handleChangeEstado(asignatura.id, 'activa')}
+                                            color="success"
+                                            title="Activar"
+                                        >
+                                            <CheckCircle />
+                                        </IconButton>
+                                    )}
+                                    {asignatura.estado === 'suspendida' && (
+                                        <IconButton
+                                            size="small"
+                                            onClick={() => handleChangeEstado(asignatura.id, 'planificacion')}
+                                            color="info"
+                                            title="Volver a planificación"
+                                        >
+                                            <CheckCircle />
                                         </IconButton>
                                     )}
                                     <IconButton
                                         size="small"
                                         onClick={() => handleDelete(asignatura.id)}
                                         color="error"
+                                        title="Eliminar"
                                     >
                                         <Delete />
                                     </IconButton>
@@ -370,7 +401,9 @@ export const SubjectsManagementPage = () => {
                     {editingAsignatura ? 'Editar Asignatura' : 'Nueva Asignatura'}
                 </DialogTitle>
                 <DialogContent>
-                    <Grid container spacing={2} sx={{ mt: 1 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                        <Grid container spacing={2} sx={{ mt: 1, maxWidth: 600 }}>
+                        {/* Columna izquierda */}
                         <Grid item xs={12} md={6}>
                             <TextField
                                 fullWidth
@@ -381,9 +414,8 @@ export const SubjectsManagementPage = () => {
                                 error={!!errors.codigo}
                                 helperText={errors.codigo}
                                 disabled={!!editingAsignatura}
+                                sx={{ mb: 2 }}
                             />
-                        </Grid>
-                        <Grid item xs={12} md={6}>
                             <TextField
                                 fullWidth
                                 label="Nombre"
@@ -392,20 +424,8 @@ export const SubjectsManagementPage = () => {
                                 onChange={handleChange}
                                 error={!!errors.nombre}
                                 helperText={errors.nombre}
+                                sx={{ mb: 2 }}
                             />
-                        </Grid>
-                        <Grid item xs={12}>
-                            <TextField
-                                fullWidth
-                                label="Descripción"
-                                name="descripcion"
-                                value={formData.descripcion}
-                                onChange={handleChange}
-                                multiline
-                                rows={3}
-                            />
-                        </Grid>
-                        <Grid item xs={12} md={6}>
                             <TextField
                                 fullWidth
                                 select
@@ -415,6 +435,7 @@ export const SubjectsManagementPage = () => {
                                 onChange={handleChange}
                                 error={!!errors.periodo_academico}
                                 helperText={errors.periodo_academico}
+                                sx={{ mb: 2 }}
                             >
                                 {periodos.map((periodo) => (
                                     <MenuItem key={periodo.id} value={periodo.id}>
@@ -422,8 +443,6 @@ export const SubjectsManagementPage = () => {
                                     </MenuItem>
                                 ))}
                             </TextField>
-                        </Grid>
-                        <Grid item xs={12} md={6}>
                             <TextField
                                 fullWidth
                                 select
@@ -431,6 +450,7 @@ export const SubjectsManagementPage = () => {
                                 name="estado"
                                 value={formData.estado}
                                 onChange={handleChange}
+                                sx={{ mb: 2 }}
                             >
                                 <MenuItem value="planificacion">En Planificación</MenuItem>
                                 <MenuItem value="activa">Activa</MenuItem>
@@ -438,54 +458,73 @@ export const SubjectsManagementPage = () => {
                                 <MenuItem value="suspendida">Suspendida</MenuItem>
                             </TextField>
                         </Grid>
-                        <Grid item xs={12} md={4}>
-                            <TextField
-                                fullWidth
-                                type="number"
-                                label="Créditos"
-                                name="creditos"
-                                value={formData.creditos}
-                                onChange={handleChange}
-                                error={!!errors.creditos}
-                                helperText={errors.creditos}
-                            />
+                        {/* Columna derecha */}
+                        <Grid item xs={12} md={6}>
+                            <Grid container spacing={2}>
+                                <Grid item xs={12} md={4}>
+                                    <TextField
+                                        fullWidth
+                                        type="number"
+                                        label="Créditos"
+                                        name="creditos"
+                                        value={formData.creditos}
+                                        onChange={handleChange}
+                                        error={!!errors.creditos}
+                                        helperText={errors.creditos}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={4}>
+                                    <TextField
+                                        fullWidth
+                                        type="number"
+                                        label="Horas Semanales"
+                                        name="horas_semanales"
+                                        value={formData.horas_semanales}
+                                        onChange={handleChange}
+                                        error={!!errors.horas_semanales}
+                                        helperText={errors.horas_semanales}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={4}>
+                                    <TextField
+                                        fullWidth
+                                        type="number"
+                                        label="Cupo Máximo"
+                                        name="cupo_maximo"
+                                        value={formData.cupo_maximo}
+                                        onChange={handleChange}
+                                        error={!!errors.cupo_maximo}
+                                        helperText={errors.cupo_maximo}
+                                    />
+                                </Grid>
+                                <Grid item xs={12}>
+                                    <TextField
+                                        fullWidth
+                                        label="Descripción"
+                                        name="descripcion"
+                                        value={formData.descripcion}
+                                        onChange={handleChange}
+                                        multiline
+                                        rows={5}
+                                    />
+                                </Grid>
+                            </Grid>
                         </Grid>
-                        <Grid item xs={12} md={4}>
-                            <TextField
-                                fullWidth
-                                type="number"
-                                label="Horas Semanales"
-                                name="horas_semanales"
-                                value={formData.horas_semanales}
-                                onChange={handleChange}
-                                error={!!errors.horas_semanales}
-                                helperText={errors.horas_semanales}
-                            />
                         </Grid>
-                        <Grid item xs={12} md={4}>
-                            <TextField
-                                fullWidth
-                                type="number"
-                                label="Cupo Máximo"
-                                name="cupo_maximo"
-                                value={formData.cupo_maximo}
-                                onChange={handleChange}
-                                error={!!errors.cupo_maximo}
-                                helperText={errors.cupo_maximo}
-                            />
-                        </Grid>
-                    </Grid>
+                    </Box>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleCloseDialog}>Cancelar</Button>
-                    <Button
-                        onClick={handleSubmit}
-                        variant="contained"
-                        disabled={isLoading}
-                        sx={{ bgcolor: '#4169FF' }}
-                    >
-                        {editingAsignatura ? 'Actualizar' : 'Crear'}
-                    </Button>
+                    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end', maxWidth: 600, mx: 'auto' }}>
+                        <Button onClick={handleCloseDialog}>Cancelar</Button>
+                        <Button
+                            onClick={handleSubmit}
+                            variant="contained"
+                            disabled={isLoading}
+                            sx={{ bgcolor: '#4169FF', ml: 2 }}
+                        >
+                            {editingAsignatura ? 'Actualizar' : 'Crear'}
+                        </Button>
+                    </Box>
                 </DialogActions>
             </Dialog>
         </Container>

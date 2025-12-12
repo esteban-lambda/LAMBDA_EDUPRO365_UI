@@ -19,7 +19,7 @@ export const CreateTaskPage = () => {
   const loadCourses = async () => {
     try {
       setLoading(true);
-      const data = await cursosService.getAll();
+      const data = await cursosService.getCursos();
       setCourses(data || []);
     } catch (error) {
       console.error('Error al cargar asignaturas:', error);

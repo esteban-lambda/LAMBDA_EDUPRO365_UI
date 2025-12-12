@@ -6,7 +6,7 @@ import { toast } from '@/core/components';
 export const useAsignaturas = (params = {}) => {
   return useQuery({
     queryKey: ['asignaturas', params],
-    queryFn: () => asignaturasService.getAll(params),
+    queryFn: () => asignaturasService.getAsignaturas(params),
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 };

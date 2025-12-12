@@ -253,7 +253,7 @@ export const TaskDetailPage = () => {
                 <Box sx={{ display: 'flex', gap: 4, flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
                     {/* Contenido principal */}
                     <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-                        {/* Descripción con glassmorphism */}
+                        {/* Descripción*/}
                         <Box
                             sx={{
                                 p: 4,
@@ -295,7 +295,7 @@ export const TaskDetailPage = () => {
                             </Typography>
                         </Box>
 
-                        {/* Materiales Adjuntos con estilo wrapper */}
+                        {/* Materiales Adjuntos*/}
                         <Box
                             sx={{
                                 p: 3,
@@ -315,7 +315,7 @@ export const TaskDetailPage = () => {
 
                     {/* Sidebar */}
                     <Box sx={{ width: { xs: '100%', lg: 380 }, flexShrink: 0 }}>
-                        {/* Tu Entrega con glassmorphism */}
+                        {/* Entrega */}
                         <Box
                             sx={{
                                 p: 3,
@@ -343,50 +343,56 @@ export const TaskDetailPage = () => {
 
                             {!tarea.entrega ? (
                                 <>
-                                    <Box sx={{ mt: 2 }}>
-                                        <UploadFile
-                                            acceptedFormats={['.pdf', '.doc', '.docx', '.zip']}
-                                            maxSize={10}
-                                            helperText="PDF, Word o ZIP hasta 10MB"
-                                            onUpload={handleUploadEntrega}
-                                            disabled={entregarTarea.isPending}
+                                    <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                        <Box sx={{ width: '100%', maxWidth: 340 }}>
+                                            <UploadFile
+                                                acceptedFormats={['.pdf', '.doc', '.docx', '.zip']}
+                                                maxSize={10}
+                                                helperText="PDF, Word o ZIP hasta 10MB"
+                                                onUpload={handleUploadEntrega}
+                                                disabled={entregarTarea.isPending}
+                                            />
+                                        </Box>
+                                        <Chip
+                                            label="No entregado"
+                                            size="small"
+                                            sx={{
+                                                mt: 2,
+                                                fontWeight: 600,
+                                                background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                                                color: 'white',
+                                            }}
                                         />
                                     </Box>
-                                    <Chip
-                                        label="No entregado"
-                                        size="small"
-                                        sx={{
-                                            mt: 2,
-                                            fontWeight: 600,
-                                            background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                                            color: 'white',
-                                        }}
-                                    />
                                 </>
                             ) : (
                                 <Box sx={{ mt: 2 }}>
-                                    <Chip
-                                        label="Entregado"
-                                        size="small"
-                                        sx={{
-                                            mb: 2,
-                                            fontWeight: 600,
-                                            background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
-                                            color: 'white',
-                                        }}
-                                    />
-                                    <Paper
-                                        variant="outlined"
-                                        sx={{
-                                            p: 2,
-                                            bgcolor: 'rgba(34, 197, 94, 0.05)',
-                                            borderColor: 'rgba(34, 197, 94, 0.2)',
-                                        }}
-                                    >
-                                        <Typography variant="body2" fontWeight={600}>
-                                            {tarea.entrega}
-                                        </Typography>
-                                    </Paper>
+                                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                        <Chip
+                                            label="Entregado"
+                                            size="small"
+                                            sx={{
+                                                mb: 2,
+                                                fontWeight: 600,
+                                                background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
+                                                color: 'white',
+                                            }}
+                                        />
+                                        <Paper
+                                            variant="outlined"
+                                            sx={{
+                                                p: 2,
+                                                bgcolor: 'rgba(34, 197, 94, 0.05)',
+                                                borderColor: 'rgba(34, 197, 94, 0.2)',
+                                                width: '100%',
+                                                maxWidth: 340,
+                                            }}
+                                        >
+                                            <Typography variant="body2" fontWeight={600}>
+                                                {tarea.entrega}
+                                            </Typography>
+                                        </Paper>
+                                    </Box>
                                 </Box>
                             )}
                         </Box>

@@ -59,7 +59,7 @@ export const CourseManagementPage = () => {
   // Query para obtener asignaturas
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['asignaturas', searchTerm, estadoFilter],
-    queryFn: () => asignaturasService.getAll({ 
+    queryFn: () => asignaturasService.getAsignaturas({ 
       search: searchTerm,
       estado: estadoFilter 
     }),

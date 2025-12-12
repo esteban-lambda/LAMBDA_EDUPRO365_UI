@@ -15,12 +15,13 @@ const LogLevel = {
 };
 
 // Colors for console output (development only)
+// Colores para navegador (usando %c)
 const colors = {
-  DEBUG: '\x1b[36m', // Cyan
-  INFO: '\x1b[32m',  // Green
-  WARN: '\x1b[33m',  // Yellow
-  ERROR: '\x1b[31m', // Red
-  RESET: '\x1b[0m',
+  DEBUG: 'color:#0ea5e9;font-weight:bold', // azul claro
+  INFO: 'color:#22c55e;font-weight:bold',  // verde
+  WARN: 'color:#f59e42;font-weight:bold',  // naranja
+  ERROR: 'color:#dc2626;font-weight:bold', // rojo
+  RESET: '',
 };
 
 /**
@@ -36,10 +37,10 @@ const getTimestamp = () => {
  */
 const formatMessage = (level, message, data) => {
   const timestamp = getTimestamp();
-  const prefix = isDevelopment 
-    ? `${colors[level]}[${level}]${colors.RESET} ${timestamp}` 
-    : `[${level}] ${timestamp}`;
-  
+  // En desarrollo, usamos %c para colorear el prefijo
+  const prefix = isDevelopment
+    ? [`%c[${level}] ${timestamp}`, colors[level]]
+    : [`[${level}] ${timestamp}`];
   return { prefix, timestamp, level, message, data };
 };
 
@@ -48,20 +49,29 @@ const formatMessage = (level, message, data) => {
  */
 const log = (level, message, data = null) => {
   const formatted = formatMessage(level, message, data);
-  
-  // In production, only log WARN and ERROR
+
+  // En producción, solo WARN y ERROR
   if (isProduction && (level === LogLevel.DEBUG || level === LogLevel.INFO)) {
     return;
   }
 
-  // Console output
-  if (data) {
-    console.log(formatted.prefix, message, data);
+  // Salida en consola con color
+  if (isDevelopment) {
+    if (data) {
+      console.log(...formatted.prefix, message, data);
+    } else {
+      console.log(...formatted.prefix, message);
+    }
   } else {
-    console.log(formatted.prefix, message);
+    // Producción: sin color
+    if (data) {
+      console.log(...formatted.prefix, message, data);
+    } else {
+      console.log(...formatted.prefix, message);
+    }
   }
 
-  // In production, you could send logs to a service here
+  // En producción, podrías enviar logs a un servicio externo aquí
   if (isProduction && level === LogLevel.ERROR) {
     // Example: sendToLogService(formatted);
   }
