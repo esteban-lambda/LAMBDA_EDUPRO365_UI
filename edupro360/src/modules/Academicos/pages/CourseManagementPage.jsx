@@ -70,7 +70,7 @@ export const CourseManagementPage = () => {
     queryKey: ['teachers'],
     queryFn: async () => {
       // Aquí deberías tener un endpoint para obtener usuarios con rol Docente
-      const response = await fetch('/api/v1/usuarios/usuarios/?rol=Docente');
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/usuarios/usuarios/?rol=Docente`);
       const data = await response.json();
       return data.results || [];
     },

@@ -53,7 +53,7 @@ export const CourseFormDialog = ({ open, onClose, course = null, onSuccess }) =>
             const [periodosData, docentesData] = await Promise.all([
                 periodosService.getPeriodos(),
                 // Aquí deberías tener un servicio para obtener usuarios con rol Docente
-                fetch('/api/v1/usuarios/usuarios/?rol=Docente').then(res => res.json()).catch(() => ({ results: [] }))
+                fetch(`${import.meta.env.VITE_API_URL}/usuarios/usuarios/?rol=Docente`).then(res => res.json()).catch(() => ({ results: [] }))
             ]);
 
             setPeriodos(periodosData.results || periodosData || []);

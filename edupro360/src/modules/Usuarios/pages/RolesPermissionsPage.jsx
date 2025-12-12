@@ -211,20 +211,20 @@ export const RolesPermissionsPage = () => {
             <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                        Gestión de Roles y Permisos
+                        Gestión de Permisos de Usuario
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                        Administra los permisos y roles de los usuarios del sistema
+                        Administra los permisos de cada usuario del sistema.
                     </Typography>
                 </Box>
             </Box>
 
-            <Alert severity="info" sx={{ mb: 3 }}>
+{/*             <Alert severity="info" sx={{ mb: 3 }}>
                 <Typography variant="body2">
-                    <strong>Sistema basado en permisos:</strong> Los usuarios reciben acceso mediante permisos específicos, 
-                    no por roles predefinidos. Asigna permisos individuales o usa roles como grupos de permisos.
+                    <strong>Sistema basado en permisos:</strong> Los usuarios reciben acceso únicamente mediante permisos específicos. Asigna permisos individuales según lo que puede o no puede hacer cada usuario.
                 </Typography>
-            </Alert>
+            </Alert> */}
+
 
             <Paper elevation={0} sx={{ p: 3, mb: 3 }}>
                 <TextField
@@ -248,7 +248,6 @@ export const RolesPermissionsPage = () => {
                         <TableRow>
                             <TableCell><strong>Usuario</strong></TableCell>
                             <TableCell><strong>Email</strong></TableCell>
-                            <TableCell><strong>Roles Asignados</strong></TableCell>
                             <TableCell><strong>Permisos Especiales</strong></TableCell>
                             <TableCell><strong>Estado</strong></TableCell>
                             <TableCell align="center"><strong>Acciones</strong></TableCell>
@@ -271,25 +270,6 @@ export const RolesPermissionsPage = () => {
                                     </Box>
                                 </TableCell>
                                 <TableCell>{usuario.email}</TableCell>
-                                <TableCell>
-                                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                                        {usuario.roles?.length > 0 ? (
-                                            usuario.roles.map((rol, idx) => (
-                                                <Chip
-                                                    key={idx}
-                                                    label={rol}
-                                                    size="small"
-                                                    color="primary"
-                                                    variant="outlined"
-                                                />
-                                            ))
-                                        ) : (
-                                            <Typography variant="caption" color="text.secondary">
-                                                Sin roles
-                                            </Typography>
-                                        )}
-                                    </Box>
-                                </TableCell>
                                 <TableCell>
                                     <Chip
                                         label={usuario.user_permissions?.length || 0}
@@ -337,85 +317,46 @@ export const RolesPermissionsPage = () => {
                     </Box>
                 </DialogTitle>
                 <DialogContent>
-                    <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} sx={{ mb: 3 }}>
-                        <Tab label="Permisos Individuales" icon={<VpnKey />} iconPosition="start" />
-                        <Tab label="Roles (Grupos)" icon={<Security />} iconPosition="start" />
-                    </Tabs>
-
-                    {/* Tab de Permisos Individuales */}
-                    {tabValue === 0 && (
-                        <Box>
-                            <Alert severity="info" sx={{ mb: 2 }}>
-                                Selecciona permisos específicos para este usuario
-                            </Alert>
-                            {Object.entries(permisosGrouped).map(([app, permisosApp]) => (
-                                <Box key={app} sx={{ mb: 3 }}>
-                                    <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1, textTransform: 'capitalize' }}>
-                                        {app}
-                                    </Typography>
-                                    <Divider sx={{ mb: 1 }} />
-                                    <List dense>
-                                        {permisosApp.map((permiso) => (
-                                            <ListItem
-                                                key={permiso.id}
-                                                button
-                                                onClick={() => handleTogglePermiso(permiso.id)}
-                                            >
-                                                <ListItemIcon>
-                                                    <Checkbox
-                                                        edge="start"
-                                                        checked={selectedPermisos.includes(permiso.id)}
-                                                        tabIndex={-1}
-                                                        disableRipple
-                                                    />
-                                                </ListItemIcon>
-                                                <ListItemText
-                                                    primary={permiso.name}
-                                                    secondary={permiso.codename}
+                    <Box>
+                        <Alert severity="info" sx={{ mb: 2 }}>
+                            Selecciona permisos específicos para este usuario
+                        </Alert>
+                        {Object.entries(permisosGrouped).map(([app, permisosApp]) => (
+                            <Box key={app} sx={{ mb: 3 }}>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1, textTransform: 'capitalize' }}>
+                                    {app}
+                                </Typography>
+                                <Divider sx={{ mb: 1 }} />
+                                <List dense>
+                                    {permisosApp.map((permiso) => (
+                                        <ListItem
+                                            key={permiso.id}
+                                            button
+                                            onClick={() => handleTogglePermiso(permiso.id)}
+                                        >
+                                            <ListItemIcon>
+                                                <Checkbox
+                                                    edge="start"
+                                                    checked={selectedPermisos.includes(permiso.id)}
+                                                    tabIndex={-1}
+                                                    disableRipple
                                                 />
-                                            </ListItem>
-                                        ))}
-                                    </List>
-                                </Box>
-                            ))}
-                        </Box>
-                    )}
-
-                    {/* Tab de Roles */}
-                    {tabValue === 1 && (
-                        <Box>
-                            <Alert severity="info" sx={{ mb: 2 }}>
-                                Los roles son grupos de permisos predefinidos
-                            </Alert>
-                            <List>
-                                {roles.map((rol) => (
-                                    <ListItem
-                                        key={rol.id}
-                                        button
-                                        onClick={() => handleToggleRol(rol.id)}
-                                    >
-                                        <ListItemIcon>
-                                            <Checkbox
-                                                edge="start"
-                                                checked={selectedRoles.includes(rol.id)}
-                                                tabIndex={-1}
-                                                disableRipple
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                primary={permiso.name}
+                                                secondary={permiso.codename}
                                             />
-                                        </ListItemIcon>
-                                        <ListItemText
-                                            primary={rol.name}
-                                            secondary={`${rol.permissions?.length || 0} permisos`}
-                                        />
-                                    </ListItem>
-                                ))}
-                            </List>
-                        </Box>
-                    )}
+                                        </ListItem>
+                                    ))}
+                                </List>
+                            </Box>
+                        ))}
+                    </Box>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleCloseDialog}>Cancelar</Button>
                     <Button
-                        onClick={tabValue === 0 ? handleSavePermisos : handleSaveRoles}
+                        onClick={handleSavePermisos}
                         variant="contained"
                         disabled={isLoading}
                         sx={{ bgcolor: '#4169FF' }}
